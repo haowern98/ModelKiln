@@ -7,17 +7,14 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <cmath>
 #include <cstring>
 #include <exception>
 #include <fstream>
 #include <map>
 #include <limits>
-#include <mutex>
 #include <set>
 #include <stdexcept>
-#include <thread>
 
 namespace modelkiln {
 namespace {
@@ -208,63 +205,34 @@ std::string sha256_file(const std::filesystem::path & path, const Cancelled & ca
     const auto total = static_cast<uint64_t>(std::filesystem::file_size(path));
     if (!total) throw std::runtime_error("SOURCE_READ_FAILED");
 
-    // Split the file into chunks hashed concurrently. SHA-256 over the whole file
-    // cannot be computed in parallel (each block chains into the next), so each
-    // chunk is hashed on its own and the chunk digests are combined. The caller
-    // compares against a digest produced by this same function, so the value is
-    // still a deterministic function of the file contents.
-    const auto hardware = std::thread::hardware_concurrency();
-    const auto workers = std::clamp<uint32_t>(hardware ? hardware : 1u, 1u, 8u);
-    const uint64_t chunk = (total + workers - 1) / workers;
+    // A standard, sequential SHA-256 over the whole file. This must stay byte-for-byte
+    // compatible with the `sha256` that the core derives from the model file: source
+    // identity is compared across the two, so any other construction (chunked,
+    // salted, per-thread) would reject valid models as SOURCE_CHANGED.
+    //
+    // SHA-256 is inherently sequential - each block chains into the next - so the
+    // digest cannot be computed in parallel without changing it. The file is read
+    // in 1 MiB blocks and each block is fed to the hash in order.
+    std::ifstream input(path, std::ios::binary);
+    if (!input) throw std::runtime_error("SOURCE_READ_FAILED");
 
-    std::vector<std::string> digests(workers);
-    std::atomic<uint64_t> done{0};
-    std::atomic<uint32_t> lastPercent{0};
-    std::mutex failureMutex;
-    std::exception_ptr failure;
-
-    auto worker = [&](uint32_t index) {
-        try {
-            const uint64_t start = chunk * index;
-            if (start >= total) { digests[index].clear(); return; }
-            const uint64_t length = std::min(chunk, total - start);
-            std::ifstream input(path, std::ios::binary);
-            if (!input) throw std::runtime_error("SOURCE_READ_FAILED");
-            input.seekg(static_cast<std::streamoff>(start), std::ios::beg);
-            Hash hash;
-            std::vector<char> buffer(1 << 20);
-            uint64_t remaining = length;
-            while (remaining) {
-                check_cancel(cancelled);
-                const auto want = static_cast<std::streamsize>(std::min<uint64_t>(remaining, buffer.size()));
-                input.read(buffer.data(), want);
-                const auto read = static_cast<uint64_t>(input.gcount());
-                if (!read) throw std::runtime_error("SOURCE_READ_FAILED");
-                hash.add(buffer.data(), static_cast<size_t>(read));
-                remaining -= read;
-                const auto now = done.fetch_add(read) + read;
-                // At most roughly one callback per percent across all workers.
-                const auto percent = static_cast<uint32_t>((now * 100) / total);
-                auto expected = lastPercent.load();
-                while (percent > expected && !lastPercent.compare_exchange_weak(expected, percent)) {}
-                if (percent > expected && progress) progress("hashing", now, total);
-            }
-            digests[index] = hash.finish();
-        } catch (...) {
-            std::lock_guard<std::mutex> lock(failureMutex);
-            if (!failure) failure = std::current_exception();
-        }
-    };
-
-    std::vector<std::thread> threads;
-    threads.reserve(workers);
-    for (uint32_t i = 0; i < workers; ++i) threads.emplace_back(worker, i);
-    for (auto & thread : threads) thread.join();
-    if (failure) std::rethrow_exception(failure);
-
-    Hash combined;
-    for (const auto & digest : digests) combined.add(digest.data(), digest.size());
-    return combined.finish();
+    Hash hash;
+    uint64_t done = 0;
+    uint32_t lastPercent = 0;
+    // Heap, not stack: the default Windows thread stack is 1 MiB in total.
+    std::vector<char> buffer(1 << 20);
+    while (input) {
+        input.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+        const auto read = static_cast<uint64_t>(input.gcount());
+        if (!read) break;
+        hash.add(buffer.data(), static_cast<size_t>(read));
+        done += read;
+        check_cancel(cancelled);
+        const auto percent = static_cast<uint32_t>((done * 100) / total);
+        if (progress && percent != lastPercent) { lastPercent = percent; progress("hashing", done, total); }
+    }
+    if (!input.eof()) throw std::runtime_error("SOURCE_READ_FAILED");
+    return hash.finish();
 }
 // --- Recipe conversion rules, ported from model-quant/PTSS -------------------
 // Rule 1: only these types may be requested as a conversion target.

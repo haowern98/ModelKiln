@@ -805,19 +805,27 @@
       "note": "Ordering is enforced only where the logit gap exceeds the combined error bound; numerically tied candidates may be emitted in either order."
     },
     "jacobianLens": {
-      "status": "reader-qualified",
-      "assetPath": "C:\\Users\\user\\.modelkiln-assets\\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens",
-      "assetByteLength": null,
+      "status": "passed",
+      "profile": "cpu-f32",
+      "reference": "independent Float64 J . r, computed from the same captured residual and the same asset bytes",
+      "tolerance": "|actual - reference| <= 1e-4 + 1e-4 * |reference|",
+      "layer": 0,
+      "dimension": 2560,
+      "rowsCompared": 2560,
+      "worstError": 0,
+      "advertisedItems": 64,
+      "topItem": {
+        "index": 443,
+        "value": -559.4485115443808
+      },
       "assetSha256": "b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208",
-      "verifiedAtBothEnds": true,
-      "dimension": null,
-      "matrices": null,
-      "layers": "layers 0..32\r",
+      "modelSha256": "be49949e48422e4547b00af14179a193d3777eea7fbbd7d6e1b0861304628a01",
+      "sourceModel": "google/gemma-3-4b-it",
+      "assetPath": "C:\\Users\\user\\.modelkiln-assets\\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens",
+      "assetByteLength": 432540254,
       "oneLayerPeakWorkingSetBytes": 43515904,
-      "oneLayerPeakWorkingSetNote": "41.5 MB measured, against 433 MB for the whole asset; one matrix resident at a time as approved.",
-      "replay": "selected token excluded from its own prediction context; one-token replay refused",
-      "retention": "immutable companion, retained until explicitly deleted, no automatic eviction",
-      "notQualified": "Numeric Jacobian readout comparison, GPU execution and quantized heads are not qualified here."
+      "cancelAndIsolation": "a cancelled analysis yields no companion; the recorded token record is never mutated; the asset hash is unchanged after analysis",
+      "notQualified": "GPU execution and quantized-head readout paths remain unqualified; only layer 0 of the CPU/F32 path was compared numerically."
     }
   }
 }

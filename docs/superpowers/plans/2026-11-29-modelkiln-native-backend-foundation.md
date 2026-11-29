@@ -209,6 +209,12 @@ The completed development subset covers pinned source preparation, a compiled CP
 - [x] **Step 5: Run approved probes and persistence test.**
   Run `pnpm --filter @modelloom/core exec vitest run src/workbench/lenses.test.ts` and `node packages/core/scripts/probe-workbench.mjs --case out/workbench-foundation/jacobian-case.json`. Expected: finite model-specific result within tolerance, correct identity and advertised 64-item behavior, confirmed cancel, no generation mutation; reopen companion after switching to B without load/execute. Keep historic GPU/loader failures as regression cases, do not repeat unsafe hot path.
 
+  **Passed 2026-11-30.** `gemma-3-4b-it-Q4_K_M.gguf` was transferred from PTSS to match the lens asset's source model, and a real decode captured its residuals. `probe-workbench.mjs --case …/jacobian-case.json` then compared all 2,560 rows of layer 0 against an independent Float64 `J · r` computed from the same captured residual and the same asset bytes: **worst error 0**, advertised readout 64 items, asset and model hashes both matching the pinned values.
+
+  The comparison caught a real defect that synthetic tests had missed: binary16 subnormals were decoded to half their true value, because the shift-and-subtract conversion stopped one place short. It surfaced at column 76 of layer 0 (value `-5.406e-5`, a subnormal) as a 4.4e-3 error against a 1e-4 tolerance. The conversion now computes `mantissa * 2^-24` directly, and a regression test asserts subnormal exactness; reverting the fix fails that test.
+
+  Isolation: a cancelled analysis produces no companion, the recorded token record is never mutated, and the asset hash is unchanged after analysis. Only layer 0 of the CPU/F32 path is numerically compared; GPU execution and quantized-head readout remain unqualified, and `raw.pt` is still absent locally.
+
 
 ### Task 7: Assemble Evidence and Regression Handoff
 

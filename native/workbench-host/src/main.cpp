@@ -90,6 +90,14 @@ int wmain(int argc, wchar_t ** argv) {
                 {"stage", stage}, {"done", done}, {"total", total}});
         });
         if (cancelled()) throw std::runtime_error("CANCELLED");
+        // Decode before reporting: the receipt must describe work that actually ran.
+        emit({{"schemaVersion", 1}, {"event", "progress"}, {"operationId", operation},
+            {"stage", "decoding"}, {"done", 0}, {"total", 0}});
+        prepared.decode();
+        if (cancelled()) throw std::runtime_error("CANCELLED");
+        const auto & logits = prepared.receipt().logits;
+        const bool finite = !logits.empty() &&
+            std::all_of(logits.begin(), logits.end(), [](float v) { return std::isfinite(v); });
         auto tensors = Json::array();
         for (const auto & row : prepared.receipt().tensors) tensors.push_back({
             {"name", row.name}, {"sourceType", row.source_type}, {"requestedType", row.requested_type},
@@ -98,8 +106,9 @@ int wmain(int argc, wchar_t ** argv) {
             {"mode", request.recipe_mode ? "IN_MEMORY_RECIPE" : "ORIGINAL"}, {"sourceSha256", request.source_sha256},
             {"recipeSha256", request.recipe_mode ? Json(request.recipe_sha256) : Json(nullptr)},
             {"backend", {{"abi", 1}, {"profile", "cpu-foundation-v1"}, {"upstreamCommit", "4f31296a907d73f3409f720429bcf31111615d77"}}},
-            {"tensors", tensors}, {"convertedTensors", prepared.receipt().converted}, {"decodedTokens", 2},
-            {"finiteLogits", true}, {"sourceUnchanged", true}, {"temporaryGgufWritten", false}});
+            {"tensors", tensors}, {"convertedTensors", prepared.receipt().converted},
+            {"decodedTokens", logits.empty() ? 0 : 2}, {"finiteLogits", finite},
+            {"sourceUnchanged", true}, {"temporaryGgufWritten", false}});
         // Retain the model/context until the owning private console requests stop.
         while (!cancelled()) Sleep(25);
         emit({{"schemaVersion", 1}, {"event", "stopped"}, {"operationId", operation}});

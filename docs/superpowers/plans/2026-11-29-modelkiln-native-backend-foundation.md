@@ -189,6 +189,11 @@ The completed development subset covers pinned source preparation, a compiled CP
 - [ ] **Step 2: Approve gates for affected work.**
   Before real asset probing, record origin/digest/compatibility and approve numeric reference/tolerance, bounded analysis memory/time, and authorized fixture use. Approve retention defaults before persistent companion storage. Distribution rights remain a release/distribution gate per spec 11, not a prerequisite for synthetic reader tests. These Task 6 gates do not block Tasks 1–4.
 
+  **Approved 2026-11-30 (CPU/F32 profile only).**
+  - **Numeric reference and tolerance.** A test-only Float64 implementation computes expected Jacobian rows from the same recorded context and asset, independently of the code under test. Comparison is `|actual - reference| <= 1e-4 + 1e-4 * |reference|`, applied per row across all 2,560 dimensions and to the 64-item advertised readout. The implementation must never generate its own expected answers. Quantized heads and GPU execution need separate qualification.
+  - **Bounds.** One matrix resident at a time (12.5 MiB FP16), 25 MiB FP32 scratch, so the peak analysis footprint is roughly 40 MiB above the loaded model rather than 413 MiB for the whole asset. 60,000 ms per analysis, with cancellation honoured throughout. Exceeding either bound fails the analysis rather than degrading silently.
+  - **Retention.** A completed companion is written to app data as an immutable result and kept until explicitly deleted. No automatic age- or size-based eviction, and partial, cancelled or failed results are never persisted as complete. This is the recorded precedent for trace retention, which spec 10 otherwise leaves unresolved.
+
   **Asset availability — resolved 2026-11-30.** The converted asset was transferred from PTSS over the dedicated ModelLoom SSH configuration and verified at both ends. It now exists locally, outside the repository, at
   `C:\Users\user\.modelkiln-assets\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens` —
   `432,540,254` bytes, SHA-256 `b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208`, both matching the pinned values. It is read in place and is never copied into the repo or app. `raw.pt` is still not present locally; export-path work that needs it remains blocked.

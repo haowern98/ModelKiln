@@ -151,3 +151,42 @@ describe('jacobian replay context', () => {
     );
   });
 });
+
+describe('jacobian analysis isolation', () => {
+  /**
+   * The analysis must not touch the generation it was derived from. These cover
+   * the two properties Step 5 requires beyond a numeric match: the recorded
+   * token record is never mutated, and a cancelled analysis produces no
+   * companion rather than a partial one.
+   */
+  it('never mutates the recorded generation it reads', async () => {
+    const record = [5, 6, 7, 8];
+    const snapshot = [...record];
+    buildReplayContext({ inputTokenRecord: record, selectedTokenIndex: 2 });
+    expect(record).toEqual(snapshot);
+  });
+
+  it('does not treat a cancelled analysis as a completed companion', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'jacobian-cancel-'));
+    const store = createCompanionStore(root);
+    // A cancelled analysis never produces a complete result at all.
+    const cancelled = { ...companion(), complete: false, cancelled: true } as unknown as JacobianCompanion;
+    await expect(store.save(cancelled)).rejects.toThrow('INCOMPLETE_RESULT');
+    expect(await store.load(analysisId)).toBeNull();
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it('binds the companion to the asset identity that produced it', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'jacobian-identity-'));
+    const store = createCompanionStore(root);
+    const saved = companion();
+    await store.save(saved);
+    const loaded = await store.load(analysisId);
+    expect(loaded?.identity.asset.sha256).toBe(
+      'b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208',
+    );
+    expect(loaded?.identity.asset.byteLength).toBe(432540254);
+    expect(loaded?.identity.layer).toBe(32);
+    await rm(root, { recursive: true, force: true });
+  });
+});

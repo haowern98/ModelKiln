@@ -201,8 +201,14 @@ async function run(kind) {
 if (lensCase) {
   // Lens qualification runs against the supplied case file and compares the
   // worker's readout to the independent Float64 reference in the golden dataset.
-  const { lensAcceptance } = await import('./probe-workbench-lens.mjs');
-  const result = await lensAcceptance(lensCase);
+  const spec = JSON.parse(await readFile(lensCase, 'utf8'));
+  const isJacobian = typeof spec.assetPath === 'string';
+  const module = isJacobian
+    ? await import('./probe-workbench-jacobian.mjs')
+    : await import('./probe-workbench-lens.mjs');
+  const result = isJacobian
+    ? await module.jacobianAcceptance(lensCase)
+    : await module.lensAcceptance(lensCase);
   console.log(JSON.stringify(result));
   process.exit(result.passed ? 0 : 1);
 }

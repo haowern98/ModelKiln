@@ -109,6 +109,8 @@ struct Loader {
     bool tied_embedding_seen = false;
     Receipt result;
     std::exception_ptr failure;
+    // Reused across tensors so raw loading does not allocate per tensor.
+    std::vector<unsigned char> scratch;
     static void upload(ggml_tensor * tensor, void * opaque) noexcept {
         auto & self = *static_cast<Loader *>(opaque);
         if (self.failure) return;
@@ -136,15 +138,30 @@ struct Loader {
             throw std::runtime_error("TENSOR_TYPE_OR_SHAPE_MISMATCH:" + name);
         if (source.source == source.target) {
             if (ggml_nbytes(tensor) != source.bytes) invalid();
-            std::vector<unsigned char> data(source.bytes);
-            read_exact(source.offset, data.data(), data.size(), name);
-            ggml_backend_tensor_set(tensor, data.data(), 0, data.size());
+            // Chunked, like PTSS: one reused buffer capped at 64 MiB, so transient
+            // memory does not scale with the largest tensor. Each chunk is still
+            // read back and compared before moving on.
+            constexpr size_t max_chunk = 64ull * 1024ull * 1024ull;
+            scratch.resize(std::min<size_t>(source.bytes, max_chunk));
+            for (size_t copied = 0; copied < source.bytes;) {
+                check_cancel(cancelled);
+                const size_t size = std::min(scratch.size(), source.bytes - copied);
+                read_exact(source.offset + copied, scratch.data(), size, name);
+                ggml_backend_tensor_set(tensor, scratch.data(), copied, size);
 #ifdef MODELKILN_TESTING
-            if (corrupt_next_upload) { corrupt_next_upload = false; ggml_backend_tensor_set(tensor, "\x01", source.bytes - 1, 1); }
+                if (corrupt_next_upload) {
+                    corrupt_next_upload = false;
+                    // Corrupt the last byte of the final chunk, wherever that lands.
+                    const bool last = copied + size >= source.bytes;
+                    const size_t at = last ? source.bytes - 1 : copied + size / 2;
+                    ggml_backend_tensor_set(tensor, "\x01", at, 1);
+                }
 #endif
-            std::vector<unsigned char> actual(data.size());
-            ggml_backend_tensor_get(tensor, actual.data(), 0, actual.size());
-            if (!uploaded_bytes_match(actual.data(), data.data(), data.size())) throw std::runtime_error("TENSOR_UPLOAD_FAILED");
+                std::vector<unsigned char> actual(size);
+                ggml_backend_tensor_get(tensor, actual.data(), copied, size);
+                if (!uploaded_bytes_match(actual.data(), scratch.data(), size)) throw std::runtime_error("TENSOR_UPLOAD_FAILED");
+                copied += size;
+            }
         } else {
             const auto width = source.shape[0];
             const auto source_row = ggml_row_size(source.source, width);
@@ -152,6 +169,7 @@ struct Loader {
             std::vector<unsigned char> raw(source_row);
             std::vector<float> row(static_cast<size_t>(width));
             std::vector<unsigned char> packed(target_row);
+            std::vector<unsigned char> actual(target_row);
             const auto traits = ggml_get_type_traits(source.source);
             for (int64_t i = 0; i < ggml_nrows(tensor); ++i) {
                 check_cancel(cancelled);
@@ -162,7 +180,6 @@ struct Loader {
                 if (!std::all_of(row.begin(), row.end(), [](float f) { return std::isfinite(f); })) invalid();
                 if (ggml_quantize_chunk(source.target, row.data(), packed.data(), 0, 1, width, nullptr) != target_row) invalid();
                 ggml_backend_tensor_set(tensor, packed.data(), static_cast<size_t>(i) * target_row, target_row);
-                std::vector<unsigned char> actual(target_row);
                 ggml_backend_tensor_get(tensor, actual.data(), static_cast<size_t>(i) * target_row, target_row);
                 if (!uploaded_bytes_match(actual.data(), packed.data(), target_row)) throw std::runtime_error("TENSOR_UPLOAD_FAILED");
             }

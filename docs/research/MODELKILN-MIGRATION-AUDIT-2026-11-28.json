@@ -1,0 +1,1624 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-11-28",
+  "status": "SOURCE_AUDIT_COMPLETE_RUNTIME_VERIFICATION_PENDING",
+  "authorization": "Feature/runtime migration source audit only. No application implementation, runtime execution, package installation, spec changes, staging or commits.",
+  "baselines": {
+    "modelkiln_head": "c1f859b00a050b6ace14c8ac60011b779d479614",
+    "modelloom_upstream_main_observed": "c1f859b00a050b6ace14c8ac60011b779d479614",
+    "model_quant_commit": "e855b00d0a228db0ec3623852afa58a718f55337",
+    "model_quant_branch_reference": "feat/mech-interpretability",
+    "llama_public_header_comparison": "4f31296a907d73f3409f720429bcf31111615d77",
+    "source_llama_gitlink": "773b71742e5563b53977f6929910eacbb2557027",
+    "source_llama_gitlink_resolution": "ggml-org/llama.cpp commit API returned 422 No commit found; does not prove unavailable in every fork or local checkout"
+  },
+  "method": {
+    "source_snapshot": "81 selected text files fetched from immutable model-quant commit; each byte length and Git blob SHA1 checked against recursive GitHub tree; independent SHA256 recorded outside repo",
+    "snapshot_root": "C:/Users/user/.codex/visualizations/2026/11/28/01a22023-9847-7191-9b29-58ba26850ab4/modelkiln-migration-audit/model-quant-source",
+    "snapshot_manifests": [
+      "source-snapshot-manifest.json",
+      "source-extra-manifest.json"
+    ],
+    "target_inspection": "Local tracked source at pinned ModelKiln/ModelLoom baseline; remote main SHA compared read-only",
+    "execution": "No builds, unit tests, native programs, benchmark harnesses or model loads run",
+    "coverage": "Primary active Workbench/App/hooks, all src-tauri/src blobs and native/cpp blobs excluding submodule contents; selected legacy preview/result components; eval assets/generator/test and profiler sources. Not every frontend/browser test, binary, release archive or dependency source was inspected."
+  },
+  "integration_legend": {
+    "REUSE": "Existing ModelLoom ownership/service/pattern can be retained; does not imply complete feature parity.",
+    "EXTERNAL_TOOL": "Offline quantizer or benchmark/harness dependency runs separately; availability and supported invocation still require evidence.",
+    "BACKEND_EXTENSION": "New adapter/interface/native worker capability needed under approved external-process boundary; does not by itself mean patch llama.cpp.",
+    "UNVERIFIED": "Source or runtime support/equivalence unresolved; never label qualified."
+  },
+  "verification_dimensions": {
+    "ui": "Row source_status and implementation identify reachable/partial/placeholder controls.",
+    "command_or_adapter": "Source callers traced; see evidence.",
+    "native_or_harness": "Implementation, stub and dependency gaps distinguished.",
+    "functional_tests": "Existing test source identified where noted; no pass/fail claims made.",
+    "real_end_to_end": "Not run for any row in this audit.",
+    "mocks_or_stubs": "Export and legacy benchmark stubs plus browser mock injection recorded explicitly."
+  },
+  "support_matrix": {
+    "source_build_observed": "Windows/MSVC-oriented DLL copy paths; CUDA forced ON and architecture89 forced in source CMake. This is build configuration, not qualified hardware support.",
+    "target_existing": "Pinned Windows x64 CUDA and Vulkan runtime catalogs; already contain custom build identities. No recipe/Logit Lens capability qualified by this audit.",
+    "feature_runtime_packages": "Must remain external to app install/app.asar and native execution supervised outside Electron main/renderer per approved specs.",
+    "required_dimensions": [
+      "model architecture and exact model/source hash",
+      "source and effective per-tensor types/recipe hash",
+      "backend/GPU/driver/platform",
+      "runtime package/build/API/ABI identity",
+      "text versus projector/image modality",
+      "ORIGINAL versus EXPORTED versus IN_MEMORY_RECIPE"
+    ],
+    "quality": "No zero-loss quantization, draft-model method, exact distributed parity or no-draft decoding method qualified. Compare equivalent execution against the same effective model/recipe, not different weights."
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "migration_blocker",
+      "title": "Export is a source-copy stub",
+      "features": [
+        "MK-07"
+      ],
+      "observation": "Wired export does not apply recipe quantization."
+    },
+    {
+      "id": "F-02",
+      "severity": "migration_blocker",
+      "title": "Native engine source/ABI closure unresolved",
+      "features": [
+        "MK-06",
+        "MK-10",
+        "MK-29"
+      ],
+      "observation": "Declared upstream cannot resolve source gitlink; Logit Lens APIs are absent from compared public header; no complete implementing patch in captured blobs."
+    },
+    {
+      "id": "F-03",
+      "severity": "integration_gap",
+      "title": "Target file-only loading does not implement recipe execution",
+      "features": [
+        "MK-06",
+        "MK-09",
+        "MK-12"
+      ],
+      "observation": "Public user-model callback suggests a no-engine-fork route worth probing; ModelLoom adapter/service still needs extension."
+    },
+    {
+      "id": "F-04",
+      "severity": "source_defect",
+      "title": "Catalog readiness and removal are unreliable",
+      "features": [
+        "MK-17",
+        "MK-23"
+      ],
+      "observation": "marker-v1 is not data integrity; GPQA deletion removes shared roots; MMMU has GPQA prerequisite mismatch."
+    },
+    {
+      "id": "F-05",
+      "severity": "source_defect",
+      "title": "Run identity is not captured for old result actions",
+      "features": [
+        "MK-25"
+      ],
+      "observation": "Save/export acts on current recipe rather than the selected result recipe."
+    },
+    {
+      "id": "F-06",
+      "severity": "coverage_gap",
+      "title": "Several benchmark cards and standard subset execution are incomplete",
+      "features": [
+        "MK-14",
+        "MK-19",
+        "MK-20",
+        "MK-21",
+        "MK-22"
+      ],
+      "observation": "Placeholder cards disabled; real standard rows exist but recipe benchmark entrypoints discard them."
+    },
+    {
+      "id": "F-07",
+      "severity": "integration_gap",
+      "title": "HTTP API and multimodal contracts differ",
+      "features": [
+        "MK-08",
+        "MK-12",
+        "MK-17"
+      ],
+      "observation": "Target public API rejects chat_template_kwargs and logprobs/top_logprobs fields, does not forward probability data and accepts text only."
+    },
+    {
+      "id": "F-08",
+      "severity": "measurement_limit",
+      "title": "Quality and memory labels overstate evidence",
+      "features": [
+        "MK-25",
+        "MK-26",
+        "MK-27",
+        "MK-32"
+      ],
+      "observation": "PASS/LOW DRIFT, nominal bits and device-used VRAM cannot establish exact quality, exact artifact size or owned session allocation."
+    }
+  ],
+  "recommended_next_evidence": [
+    {
+      "order": 1,
+      "action": "Recover or account for exact engine commit and complete patches; inventory API/ABI requirements and feature capabilities.",
+      "authorization": "Investigation only; any implementation/build/runtime probe needs explicit PROCEED."
+    },
+    {
+      "order": 2,
+      "action": "After authorization, prove a minimal external-worker ORIGINAL/IN_MEMORY_RECIPE load, actual changed tensor receipt, unchanged source hash, no temporary GGUF, cancellation and controlled crash/log behaviour.",
+      "authorization": "Not performed; proposed bounded capability probe, not selected implementation."
+    },
+    {
+      "order": 3,
+      "action": "Separately qualify Logit Lens on supported model architectures; decide from evidence whether public callbacks suffice or an explicit engine extension is required.",
+      "authorization": "No engine-fork necessity or universal support conclusion."
+    },
+    {
+      "order": 4,
+      "action": "Validate an actual exported GGUF independently; then one actual scored harness run with captured API requests, dataset/scorer identity and strict report validation.",
+      "authorization": "No installs, exports, downloads of benchmark datasets or harness runs performed."
+    },
+    {
+      "order": 5,
+      "action": "Populate qualification evidence per required model/backend/execution mode and preserve unsupported states for incomplete features.",
+      "authorization": "Full migration remains incomplete until required acceptance evidence exists."
+    }
+  ],
+  "features": [
+    {
+      "id": "MK-01",
+      "name": "Model import, library and load identity",
+      "source_status": "implemented_source",
+      "integration": [
+        "REUSE"
+      ],
+      "target_owner": "Existing Models / runtime owner",
+      "artifact_modes": [
+        "ORIGINAL",
+        "EXPORTED"
+      ],
+      "implementation": "Source opens a GGUF and initializes recipe targets from its tensor list. ModelLoom already owns SHA256 file identity, imported models and availability.",
+      "limitations": "Reuse library ownership; source recipe baseModel path is not sufficient recipe provenance. Target current model source and launch are file-only.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/model.rs",
+          "line": 121,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/model.rs#L121"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/model-configuration/model-source.ts",
+          "line": 3,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/model-configuration/model-source.ts#L3"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/model-configuration/store.ts",
+          "line": 272,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/model-configuration/store.ts#L272"
+        }
+      ],
+      "acceptance_probe": "Import original and actual exported artifact; preserve file hashes/configuration and reject stale source bindings.",
+      "tests_found_not_run": [
+        "apps/desktop/src/main/model-library.test.ts"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-02",
+      "name": "Layer tree, tensor metadata and search",
+      "source_status": "implemented_source",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "New Model Editor",
+      "artifact_modes": [
+        "ORIGINAL",
+        "EXPORTED"
+      ],
+      "implementation": "Source explorer has grouped layers, tensor tables and tabs. ModelLoom bounded GGUF reader already parses tensor names/shapes.",
+      "limitations": "Target projection discards tensor type/offset and does not expose the full editable-recipe tensor catalog.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/ExplorerPanel.tsx",
+          "line": 329,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/ExplorerPanel.tsx#L329"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/model.rs",
+          "line": 185,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/model.rs#L185"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/runtime/gguf.ts",
+          "line": 162,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/runtime/gguf.ts#L162"
+        }
+      ],
+      "acceptance_probe": "Compare names, dimensions, types and offsets against an independent GGUF directory; preserve existing Models screen.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-03",
+      "name": "Tensor value previews",
+      "source_status": "implemented_source",
+      "integration": [
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Model Editor / contextual documents",
+      "artifact_modes": [
+        "ORIGINAL",
+        "EXPORTED"
+      ],
+      "implementation": "Read-only scroll-chunk previews for model/projector tensors; native preview bridge exists.",
+      "limitations": "No numeric weight-edit/write operation found. Supported decoding and bounds need real fixtures; source viewer precision is 1–9 decimals.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/EditorPane.tsx",
+          "line": 621,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/EditorPane.tsx#L621"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/model.rs",
+          "line": 196,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/model.rs#L196"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/ffi/runtime_bindings.rs",
+          "line": 649,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/ffi/runtime_bindings.rs#L649"
+        }
+      ],
+      "acceptance_probe": "Verify row/column boundaries, vectors, decoding types and projector switching without changing source weights.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-04",
+      "name": "Per-tensor, bulk and pattern recipe assignment",
+      "source_status": "implemented_source",
+      "integration": [
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Model Editor",
+      "artifact_modes": [
+        "IN_MEMORY_RECIPE",
+        "EXPORTED"
+      ],
+      "implementation": "Rust recipe mutation and UI preflight gate assignment separately from conversion.",
+      "limitations": "Preflight limits tensor kinds/families/row block size and equal-or-smaller targets. Frontend _M quant variants can fall back to Q4_K during recipe initialization; no universal conversion support.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/quant.rs",
+          "line": 10,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/quant.rs#L10"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/quant/preflight.rs",
+          "line": 99,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/quant/preflight.rs#L99"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/types/index.ts",
+          "line": 92,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/types/index.ts#L92"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/hooks/useRecipe.ts",
+          "line": 9,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/hooks/useRecipe.ts#L9"
+        }
+      ],
+      "acceptance_probe": "Preserve unchanged/blocked tensor types; round-trip aliases and unknown labels; verify single and bulk assignments.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-05",
+      "name": "Recipe save, load and listing",
+      "source_status": "partial_workflow",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Model Editor → Recipes",
+      "artifact_modes": [
+        "IN_MEMORY_RECIPE",
+        "EXPORTED"
+      ],
+      "implementation": "Actual JSON save/load/list commands; load validates complete tensor-name set.",
+      "limitations": "Explorer declares Load callback but never renders it; save is reachable from results. Matching names alone does not prove same weights, shapes or model hash.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/export.rs",
+          "line": 13,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/export.rs#L13"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/export.rs",
+          "line": 30,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/export.rs#L30"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/ExplorerPanel.tsx",
+          "line": 40,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/ExplorerPanel.tsx#L40"
+        }
+      ],
+      "acceptance_probe": "Round-trip exact source/recipe identity; reject missing/extra/duplicate/mismatched tensors; make required workflow reachable.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/export.rs:118"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-06",
+      "name": "Load-time in-memory quantization and verification",
+      "source_status": "implemented_source_runtime_unverified",
+      "integration": [
+        "BACKEND_EXTENSION",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Managed external workbench backend; Model Editor / supported Chat and tests",
+      "artifact_modes": [
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Source copies GGUF metadata, changes target types, loads through llama_model_init_from_user; callback decodes source rows to F32, calls ggml_quantize_chunk and uploads data; loaded changed tensor types are checked.",
+      "limitations": "Target EngineAdapter currently launches --model file only. Public upstream user-model callback exists, so an engine fork is not established as necessary for this feature. Actual ABI, engine source closure, model support and installed binaries remain unverified. Source forces n_gpu_layers=-1/use_mmap=false.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 729,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L729"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 798,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L798"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 814,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L814"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 949,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L949"
+        },
+        {
+          "repository": "ggml-org/llama.cpp",
+          "path": "include/llama.h",
+          "line": 503,
+          "url": "https://github.com/ggml-org/llama.cpp/blob/4f31296a907d73f3409f720429bcf31111615d77/include/llama.h#L503"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/runtime/engine-adapter.ts",
+          "line": 28,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/runtime/engine-adapter.ts#L28"
+        }
+      ],
+      "acceptance_probe": "Load a changed recipe without any intermediate GGUF; verify tensor receipt, unchanged source hash, memory/cancel behaviour and same-artifact inference against one-GPU reference.",
+      "tests_found_not_run": [
+        "native/cpp/model_surgery_runtime/tests/runtime_quant_tests.cpp:455",
+        "src-tauri/src/ffi/runtime_bindings.rs:2491"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-07",
+      "name": "GGUF export",
+      "source_status": "stub",
+      "integration": [
+        "EXTERNAL_TOOL",
+        "BACKEND_EXTENSION",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Model Editor",
+      "artifact_modes": [
+        "EXPORTED"
+      ],
+      "implementation": "Wired Export UI calls export_gguf, which calls apply_recipe_stub; the stub copies source bytes unchanged.",
+      "limitations": "Requested quantization is not applied by current export. Upstream quantize has --tensor-type and --tensor-type-file, but exact recipe equivalence and a runnable packaged tool are not established. DLL filenames do not prove executable availability.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/export.rs",
+          "line": 19,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/export.rs#L19"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/quant/engine.rs",
+          "line": 44,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/quant/engine.rs#L44"
+        },
+        {
+          "repository": "ggml-org/llama.cpp",
+          "path": "tools/quantize/quantize.cpp",
+          "line": 146,
+          "url": "https://github.com/ggml-org/llama.cpp/blob/4f31296a907d73f3409f720429bcf31111615d77/tools/quantize/quantize.cpp#L146"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/tests/vulkan-inventories.json",
+          "line": 168,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/tests/vulkan-inventories.json#L168"
+        }
+      ],
+      "acceptance_probe": "Export a changed recipe, reopen it and verify actual types/data/metadata; source-copy export must fail requantization acceptance.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-08",
+      "name": "Projector inspection and multimodal execution",
+      "source_status": "implemented_source_runtime_unverified",
+      "integration": [
+        "BACKEND_EXTENSION",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Model Editor; selected supported backend / Benchmarks",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Separate mmproj explorer/preview; compatibility checks and native mtmd generation path support source MMMU orchestration.",
+      "limitations": "Target launch explicitly disables mmproj and public API accepts text-only messages. Source name/architecture checks are not a universal compatibility matrix.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/model.rs",
+          "line": 55,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/model.rs#L55"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/model.rs",
+          "line": 157,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/model.rs#L157"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/modelinspector_api.rs",
+          "line": 795,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/modelinspector_api.rs#L795"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/hosts/runtime-arguments.ts",
+          "line": 35,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/hosts/runtime-arguments.ts#L35"
+        }
+      ],
+      "acceptance_probe": "Load matching and mismatched projectors, send a real image, verify model/projector identity and failure reasons.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-09",
+      "name": "Chat streaming, history, title, unload and cancel",
+      "source_status": "implemented_source",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Existing Chat / runtime / history",
+      "artifact_modes": [
+        "ORIGINAL",
+        "EXPORTED",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Source uses persistent RecipeChatSession with streamed text/reasoning, title and JSON conversations. ModelLoom already owns generation, finite admission/cancel, SQLite history and provenance.",
+      "limitations": "Reuse target owners; add recipe context rather than a second chat store. Source blank/failed chats have persistence gaps; cancel click has no UI error handling. New work must preserve existing Chat layout/palette.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/chat/useChatSession.ts",
+          "line": 148,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/chat/useChatSession.ts#L148"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/chat.rs",
+          "line": 172,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/chat.rs#L172"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/generation/service.ts",
+          "line": 40,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/generation/service.ts#L40"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/history/store.ts",
+          "line": 15,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/history/store.ts#L15"
+        }
+      ],
+      "acceptance_probe": "Restart after successful/cancelled/failed recipe chats; verify stored settings, attempts, recipe identity, partial output and explicit unload.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/chat.rs:756",
+        "packages/core/src/generation/stream.test.ts:286"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-10",
+      "name": "Logit Lens and token probabilities",
+      "source_status": "implemented_source_engine_dependency_unresolved",
+      "integration": [
+        "BACKEND_EXTENSION",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Contextual side tabs / token actions",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Native trace calculates final raw-logit softmax/rank and requests per-layer candidates through llama_logit_lens_is_supported/get_layer_count/get_layer/set_enabled; UI displays token/layer heatmap and logit/probability modes.",
+      "limitations": "These Logit Lens APIs are absent from inspected upstream header at ModelLoom pin. Engine gitlink cannot resolve in declared upstream. No complete patch implementing these APIs is in captured source. Public cb_eval offers an investigation route, not proof of equivalent traces. Source is Logit Lens, not generic attention/activation/circuit tooling. Raw softmax is not automatically post-sampler probability.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 2431,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L2431"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 2452,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L2452"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 2531,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L2531"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 2655,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L2655"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/ChatTracePanel.tsx",
+          "line": 220,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/ChatTracePanel.tsx#L220"
+        },
+        {
+          "repository": "ggml-org/llama.cpp",
+          "path": "include/llama.h",
+          "line": 392,
+          "url": "https://github.com/ggml-org/llama.cpp/blob/4f31296a907d73f3409f720429bcf31111615d77/include/llama.h#L392"
+        }
+      ],
+      "acceptance_probe": "On supported models align emitted token to captured layer position; verify normalization and recipe provenance; show unsupported explicitly; check tracing does not alter generation.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-11",
+      "name": "Trace artifacts, paging, loading and deletion",
+      "source_status": "implemented_source",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Trace persistence owner / side workspace",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Versioned binary container with paged token JSON, summaries, atomic rename and chat-associated deletion; asynchronous save status is surfaced.",
+      "limitations": "Need target storage ownership, bounds, retention and recipe/runtime identity. Found file tests do not prove native capture. Trace limits/defaults remain unresolved approved-spec decisions.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/chat_trace.rs",
+          "line": 104,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/chat_trace.rs#L104"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/chat_trace.rs",
+          "line": 183,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/chat_trace.rs#L183"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/chat_trace.rs",
+          "line": 273,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/chat_trace.rs#L273"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/chat.rs",
+          "line": 417,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/chat.rs#L417"
+        }
+      ],
+      "acceptance_probe": "Read paged and old-version fixtures, corrupt/truncate payloads, restart and delete one chat; verify no cross-chat deletion or stale identity.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/chat_trace.rs:447"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-12",
+      "name": "Model-inspector HTTP API and logprobs transport",
+      "source_status": "implemented_source_with_target_gaps",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Existing API / explicit backend adapter",
+      "artifact_modes": [
+        "ORIGINAL",
+        "EXPORTED",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Source ephemeral loopback API owns custom RecipeChatSession, recipe targets and optional projector; benchmark callers start/stop it. ModelLoom already provides authenticated models/chat endpoints.",
+      "limitations": "Target logprobs field is tolerated by a parser but not consumed/emitted; public request allowlist rejects it and chat_template_kwargs. Target text-only API is not drop-in MMMU or EvalScope compatibility. Source external-URL counters can default silently.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/modelinspector_api.rs",
+          "line": 253,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/modelinspector_api.rs#L253"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/modelinspector_api.rs",
+          "line": 315,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/modelinspector_api.rs#L315"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/App.tsx",
+          "line": 1216,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/App.tsx#L1216"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/local-api/request.ts",
+          "line": 129,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/local-api/request.ts#L129"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/generation/stream.ts",
+          "line": 166,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/generation/stream.ts#L166"
+        }
+      ],
+      "acceptance_probe": "Capture actual harness HTTP requests; verify thinking/sampler/logprobs/image contracts, model identity, counters and shared admission.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-13",
+      "name": "Perplexity and native baseline/recipe comparison",
+      "source_status": "partial_workflow",
+      "integration": [
+        "BACKEND_EXTENSION",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Benchmarks; launch from Model Editor",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "test_recipe validates/analyzes targets and dispatches native single or baseline compare; no temporary GGUF path. Native rolling PPL and uncertainty code exists.",
+      "limitations": "PPL text is fixed authored local prose, not an official corpus score. Compare/quick/default selector callbacks are not rendered, and PPL has no run-menu checkbox. Legacy run_benchmark is a file-size stub with zero inference metrics.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/export.rs",
+          "line": 185,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/export.rs#L185"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/profile/benchmark.rs",
+          "line": 404,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/profile/benchmark.rs#L404"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/profile/benchmark.rs",
+          "line": 210,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/profile/benchmark.rs#L210"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/RunControls.tsx",
+          "line": 145,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/RunControls.tsx#L145"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "evals/lm_eval_subset.generated.json",
+          "line": 11,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/evals/lm_eval_subset.generated.json#L11"
+        }
+      ],
+      "acceptance_probe": "Demonstrate reachable single/compare execution and scored token counts, disclose corpus/window/scorer and actual recipe identity.",
+      "tests_found_not_run": [
+        "native/cpp/model_surgery_runtime/tests/runtime_quant_tests.cpp:168"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-14",
+      "name": "Frozen standard evaluation subsets",
+      "source_status": "dormant_not_executed",
+      "integration": [
+        "BACKEND_EXTENSION",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Real frozen JSON, generator, parsers and native standard MC wrappers exist: default 385/quick 55 across ARC-Challenge/Easy, HellaSwag, three MMLU subjects and TruthfulQA MC1.",
+      "limitations": "Current recipe entrypoints load then discard _standard_samples and return no standard_tasks. Generator fetches dataset rows without pinned revision/content hashes. Assets alone do not establish executed evaluation.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/profile/benchmark.rs",
+          "line": 404,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/profile/benchmark.rs#L404"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/profile/benchmark.rs",
+          "line": 448,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/profile/benchmark.rs#L448"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/profile/benchmark.rs",
+          "line": 940,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/profile/benchmark.rs#L940"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "scripts/lm-eval-subset.mjs",
+          "line": 378,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/scripts/lm-eval-subset.mjs#L378"
+        }
+      ],
+      "acceptance_probe": "Wire only after authorization; prove selected sample IDs are actually scored with pinned corpus/scorer/version and nonempty task/sample audit.",
+      "tests_found_not_run": [
+        "src-tauri/src/profile/benchmark.rs:939",
+        "scripts/lm-eval-subset.test.mjs:18"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-15",
+      "name": "GPQA Diamond",
+      "source_status": "implemented_source_runtime_unverified",
+      "integration": [
+        "EXTERNAL_TOOL",
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Real EvalScope openai_api launcher, dataset setup and JSON score import; App starts source model API and stops it in finally.",
+      "limitations": "Python/EvalScope remain external; recipe API remains required for source in-memory semantics. Dataset access/download and scorer correctness are untested; missing report values may fall back to zero.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/App.tsx",
+          "line": 1216,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/App.tsx#L1216"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 1809,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L1809"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 4088,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L4088"
+        }
+      ],
+      "acceptance_probe": "One real scored run with exact dataset revision/license/access, HTTP parameters, recipe identity and report; missing metric must not appear as measured zero.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/official_benchmarks.rs:4480"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-16",
+      "name": "HumanEval",
+      "source_status": "implemented_source_runtime_unverified",
+      "integration": [
+        "EXTERNAL_TOOL",
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Real EvalScope humaneval launcher enables Docker sandbox; imports pass@1.",
+      "limitations": "External Python/EvalScope/ms-enclave/Docker required. Source may terminate child after a readable report and accept it; must distinguish valid report completion from crash/cancel.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/App.tsx",
+          "line": 1248,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/App.tsx#L1248"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 1992,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L1992"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 2073,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L2073"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 4169,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L4169"
+        }
+      ],
+      "acceptance_probe": "Run real sandboxed scoring; test Docker failure, crash, cancel, invalid report and owned cleanup with durable outcome.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/official_benchmarks.rs:4480"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-17",
+      "name": "MMMU-Pro",
+      "source_status": "implemented_source_runtime_unverified",
+      "integration": [
+        "EXTERNAL_TOOL",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Real image preflight, projector API start and subject-grouped EvalScope runs.",
+      "limitations": "Source Rust wrongly gates on GPQA overall ready (including its dataset), while UI accepts GPQA Download. ModelLoom text-only API requires explicit multimodal extension; 20-row preview is not the full dataset.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/App.tsx",
+          "line": 1278,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/App.tsx#L1278"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 2158,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L2158"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 2183,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L2183"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/generation/api-execution.ts",
+          "line": 270,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/generation/api-execution.ts#L270"
+        }
+      ],
+      "acceptance_probe": "Use real image payload and valid projector; prove independent readiness, selected subjects/counts and meaningful metric extraction.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/official_benchmarks.rs:4480"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-18",
+      "name": "Terminal-Bench 2.1",
+      "source_status": "implemented_source_runtime_unverified",
+      "integration": [
+        "EXTERNAL_TOOL",
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "uvx Python 3.12 Harbor run with Terminus2 shim, local model API and configured tasks/attempts/timeouts; parses stdout score table.",
+      "limitations": "Harbor not version pinned. Docker/uvx external and conversational compatibility untested; stdout formatting changes can break metric parsing; host process/container observations are not complete isolation proof.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/App.tsx",
+          "line": 1319,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/App.tsx#L1319"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 3551,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L3551"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 3755,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L3755"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 3852,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L3852"
+        }
+      ],
+      "acceptance_probe": "Pin exact harness/task definitions; execute one task; test conversation, timeout, cancel, malformed score output and cleanup.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/official_benchmarks.rs:4480"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-19",
+      "name": "MMLU-Pro",
+      "source_status": "ui_placeholder",
+      "integration": [
+        "UNVERIFIED"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [],
+      "implementation": "Catalog label/status exists and run menu entry is disabled.",
+      "limitations": "No wired dataset/harness/scoring workflow found for this entry. Static status is not actual readiness.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/TestingPanel.tsx",
+          "line": 92,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/TestingPanel.tsx#L92"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/RunControls.tsx",
+          "line": 174,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/RunControls.tsx#L174"
+        }
+      ],
+      "acceptance_probe": "Keep unimplemented status explicit until actual dataset, harness, scorer and real-run evidence exist.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-20",
+      "name": "MMLU-Redux",
+      "source_status": "ui_placeholder",
+      "integration": [
+        "UNVERIFIED"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [],
+      "implementation": "Catalog label/status exists and run menu entry is disabled.",
+      "limitations": "No wired dataset/harness/scoring workflow found for this entry. Static status is not actual readiness.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/TestingPanel.tsx",
+          "line": 93,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/TestingPanel.tsx#L93"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/RunControls.tsx",
+          "line": 174,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/RunControls.tsx#L174"
+        }
+      ],
+      "acceptance_probe": "Keep unimplemented status explicit until actual dataset, harness, scorer and real-run evidence exist.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-21",
+      "name": "SuperGPQA",
+      "source_status": "ui_placeholder",
+      "integration": [
+        "UNVERIFIED"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [],
+      "implementation": "Catalog label/status exists and run menu entry is disabled.",
+      "limitations": "No wired dataset/harness/scoring workflow found for this entry. Static status is not actual readiness.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/TestingPanel.tsx",
+          "line": 94,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/TestingPanel.tsx#L94"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/RunControls.tsx",
+          "line": 174,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/RunControls.tsx#L174"
+        }
+      ],
+      "acceptance_probe": "Keep unimplemented status explicit until actual dataset, harness, scorer and real-run evidence exist.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-22",
+      "name": "Claw-Eval",
+      "source_status": "ui_placeholder",
+      "integration": [
+        "UNVERIFIED"
+      ],
+      "target_owner": "Benchmarks",
+      "artifact_modes": [],
+      "implementation": "Catalog label/status exists and run menu entry is disabled.",
+      "limitations": "No wired dataset/harness/scoring workflow found for this entry. Static status is not actual readiness.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/TestingPanel.tsx",
+          "line": 122,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/TestingPanel.tsx#L122"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/RunControls.tsx",
+          "line": 174,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/RunControls.tsx#L174"
+        }
+      ],
+      "acceptance_probe": "Keep unimplemented status explicit until actual dataset, harness, scorer and real-run evidence exist.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-23",
+      "name": "Dataset setup, preview, readiness and removal",
+      "source_status": "implemented_source_with_defects",
+      "integration": [
+        "EXTERNAL_TOOL",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Benchmarks → Datasets",
+      "artifact_modes": [],
+      "implementation": "Real cache preparation/count checks and previews; source installs shared evalscope[sandbox]==1.8.0 environment; GPQA/HumanEval/MMMU counts 198/164/1730.",
+      "limitations": "dataset_hash='marker-v1' is not a digest; 'hash verified' overstates integrity. GPQA removal deletes shared datasets root; harness removal deletes shared venv. Rebuild lacks pinned revisions; access/licensing/distribution eligibility unverified.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 1276,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L1276"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 1414,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L1414"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 2452,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L2452"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 3177,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L3177"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 821,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L821"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 897,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L897"
+        }
+      ],
+      "acceptance_probe": "Verify actual data digests, independent removal, shared environment references, corrupt-marker handling, offline cached use and access/provenance.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/official_benchmarks.rs:4480",
+        "scripts/lm-eval-subset.test.mjs:18"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-24",
+      "name": "Run queue, progress, cancellation and subprocess cleanup",
+      "source_status": "implemented_source_with_limits",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Benchmarks → Runs / Logs",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Source active child slot, streamed output events, native cancel, official child cancel and API stop. ModelLoom admission/ownership/supervision are reusable foundations.",
+      "limitations": "Generation admission is not durable benchmark job storage. Source loops lack total app deadline; setup often emits only captured output; queue catches some errors silently. taskkill/tree/container observations must not be inherited as proof of correct owned cleanup.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 1143,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L1143"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 1881,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L1881"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/official_benchmarks.rs",
+          "line": 2972,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/official_benchmarks.rs#L2972"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/App.tsx",
+          "line": 1710,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/App.tsx#L1710"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/generation/admission.ts",
+          "line": 16,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/generation/admission.ts#L16"
+        }
+      ],
+      "acceptance_probe": "Cancel/startup/download/inference/hang/crash tests; verify terminal job state, correlated logs, no leaked owned processes and no unrelated termination.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/official_benchmarks.rs:4480",
+        "packages/core/src/runtime/supervisor.test.ts:261"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-25",
+      "name": "Results, comparison, sample audit and save/discard",
+      "source_status": "partial_workflow_with_identity_defect",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Benchmarks → Results",
+      "artifact_modes": [
+        "ORIGINAL",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "Renderer supports runtime baselines, accuracy comparisons and sample audits in memory-only result tabs.",
+      "limitations": "Old result tab Save/Export uses current recipe, not run-captured recipe. Discard closes tab. Latest GPQA 63.1% is static. PASS/LOW DRIFT thresholds are not exact-quality evidence. No durable run history found.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/editorTabModel.ts",
+          "line": 37,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/editorTabModel.ts#L37"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/EditorPane.tsx",
+          "line": 445,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/EditorPane.tsx#L445"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/App.tsx",
+          "line": 1723,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/App.tsx#L1723"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/EvalResults/EvalResultsView.tsx",
+          "line": 482,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/EvalResults/EvalResultsView.tsx#L482"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/TestingPanel.tsx",
+          "line": 135,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/TestingPanel.tsx#L135"
+        }
+      ],
+      "acceptance_probe": "Run A then edit to B and revisit A: actions/results must retain A provenance; restart and reload results; absent metric is distinct from zero.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-26",
+      "name": "Hardware telemetry and VRAM profiling",
+      "source_status": "implemented_source_with_measurement_limits",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Existing Cluster / new Profiling side tab",
+      "artifact_modes": [],
+      "implementation": "Real sysinfo/NVML hardware reads; UI polls while mounted. CUDA profiler and native VramTracker sample cudaMemGetInfo.",
+      "limitations": "Source hardware schema exposes single GPU. Device used-memory/delta and sampled peak are not per-session allocations or guaranteed true peak; no-CUDA fallback returns zero/unavailable. Preserve unsupported distinction.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/hardware.rs",
+          "line": 73,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/hardware.rs#L73"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/HardwarePanel.tsx",
+          "line": 24,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/HardwarePanel.tsx#L24"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp",
+          "line": 80,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/src/model_surgery_runtime.cpp#L80"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/cpp-profiling/profiler_stub.cpp",
+          "line": 1,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/cpp-profiling/profiler_stub.cpp#L1"
+        }
+      ],
+      "acceptance_probe": "Compare unavailable/busy-device states and device telemetry against independent readings; disclose measurement scope and sampling.",
+      "tests_found_not_run": [
+        "src-tauri/src/commands/hardware.rs:162"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-27",
+      "name": "Size estimates and profiling summary",
+      "source_status": "partial_workflow",
+      "integration": [
+        "BACKEND_EXTENSION",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Model Editor / Profiling",
+      "artifact_modes": [
+        "IN_MEMORY_RECIPE",
+        "EXPORTED"
+      ],
+      "implementation": "Nominal element-count × bits estimates exist; measured recipe profile fields are assigned by command.",
+      "limitations": "Size panel branch has no selectable tab; estimate omits exact block/layout/runtime overhead. saved-vs-Q8 hardcoded zero. Do not treat estimates as actual model/VRAM allocation.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/BottomPanel.tsx",
+          "line": 38,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/BottomPanel.tsx#L38"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/quant/engine.rs",
+          "line": 6,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/quant/engine.rs#L6"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/commands/export.rs",
+          "line": 235,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/commands/export.rs#L235"
+        }
+      ],
+      "acceptance_probe": "Compare estimates against actual artifact bytes and measured runtime; represent unknown rather than zero.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-28",
+      "name": "Native crash isolation and diagnostic logs",
+      "source_status": "target_reuse_source_difference",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "Runtime supervisor / Logs",
+      "artifact_modes": [],
+      "implementation": "ModelLoom launches owned native child, monitors exit and logs code/hex/readiness/stopping; core runs in Electron utility process. Source Tauri links custom native DLL directly.",
+      "limitations": "Moving DLL location alone is not crash isolation. New workbench/harness paths require supervised external-process integration; no universal crash recovery, full stack dump or automatic replay established.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/build.rs",
+          "line": 90,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/build.rs#L90"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/src/ffi/runtime_bindings.rs",
+          "line": 365,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/src/ffi/runtime_bindings.rs#L365"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/hosts/real-engine.ts",
+          "line": 312,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/hosts/real-engine.ts#L312"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/hosts/real-engine.ts",
+          "line": 416,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/hosts/real-engine.ts#L416"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/runtime/supervisor.ts",
+          "line": 171,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/runtime/supervisor.ts#L171"
+        }
+      ],
+      "acceptance_probe": "Crash owned native process during load/generation/test; UI remains usable, job fails/interrupted, session unavailable, bounded diagnostics readable; retry explicit.",
+      "tests_found_not_run": [
+        "packages/core/src/hosts/real-engine-exit.test.ts:101"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-29",
+      "name": "External runtime package management and native build reproducibility",
+      "source_status": "target_reuse_source_reproducibility_gap",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Existing runtime package owner / ModelKiln profile",
+      "artifact_modes": [],
+      "implementation": "ModelLoom catalog pins signed inventories and approved CUDA/Vulkan builds. Source SHARED runtime links llama/common/mtmd; build.rs copies engine/ggml/CUDA DLLs into app target directories.",
+      "limitations": "Do not port source DLL packaging. Native build forces CUDA and architecture89; no target capability declarations for recipe/trace/tools. Source gitlink 773b717... cannot resolve in declared ggml-org upstream (API422); checked-in optional-tensor patch does not supply Logit Lens APIs. ModelKiln profile/root and adapter ABI remain unresolved.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/CMakeLists.txt",
+          "line": 13,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/CMakeLists.txt#L13"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/model_surgery_runtime/CMakeLists.txt",
+          "line": 1,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/model_surgery_runtime/CMakeLists.txt#L1"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src-tauri/build.rs",
+          "line": 120,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src-tauri/build.rs#L120"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "native/cpp/patches/llama-user-model-optional-tensors.patch",
+          "line": 1,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/native/cpp/patches/llama-user-model-optional-tensors.patch#L1"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/runtime-package/trust-policy.ts",
+          "line": 57,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/runtime-package/trust-policy.ts#L57"
+        }
+      ],
+      "acceptance_probe": "Recover exact engine source/patches, record provenance and ABI exports; verify external package install/rollback and supported model/backend/GPU matrix.",
+      "tests_found_not_run": [
+        "packages/core/src/runtime-package/verifier.test.ts:41"
+      ],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-30",
+      "name": "Navigation, workbench tabs and visual shell",
+      "source_status": "partial_source_not_target_design",
+      "integration": [
+        "REUSE",
+        "BACKEND_EXTENSION"
+      ],
+      "target_owner": "New Model Editor / Benchmarks / shared side workspace",
+      "artifact_modes": [],
+      "implementation": "Source gguf/chat/testing activities and local document tabs are wired; source Server/Settings buttons are inert.",
+      "limitations": "Source tabs do not implement approved Codex auxiliary workspace. Preserve existing ModelLoom colours/layouts/headers; only new screens/side surfaces use approved geometry. Browser App injects a mock bridge and cannot prove native execution.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/ActivityBar.tsx",
+          "line": 20,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/ActivityBar.tsx#L20"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/editorTabModel.ts",
+          "line": 1,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/editorTabModel.ts#L1"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/App.tsx",
+          "line": 489,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/App.tsx#L489"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "apps/desktop/src/renderer/app/navigation.ts",
+          "line": 1,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/apps/desktop/src/renderer/app/navigation.ts#L1"
+        }
+      ],
+      "acceptance_probe": "Later visual checks cover closed/split/full/narrow states using measured references, no share icon; existing destinations retain their visual treatment.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-31",
+      "name": "LoRA, attachments and inert source affordances",
+      "source_status": "ui_placeholder",
+      "integration": [
+        "UNVERIFIED"
+      ],
+      "target_owner": "Relevant existing owner if later implemented",
+      "artifact_modes": [],
+      "implementation": "LoRA Add adapter, action ellipsis, disabled attach controls and source Server/Settings labels exist.",
+      "limitations": "No working LoRA/attachment workflows established by these controls. API server itself exists separately despite inactive Server activity button.",
+      "evidence": [
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/ExplorerPanel.tsx",
+          "line": 599,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/ExplorerPanel.tsx#L599"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/ChatEditor.tsx",
+          "line": 151,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/ChatEditor.tsx#L151"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/Workbench/ActivityBar.tsx",
+          "line": 51,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/Workbench/ActivityBar.tsx#L51"
+        }
+      ],
+      "acceptance_probe": "Record unsupported status; require real backend/caller/evidence before claiming implemented adapters or file attachments.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    },
+    {
+      "id": "MK-32",
+      "name": "No-draft speculative decoding and same-model output quality",
+      "source_status": "constraint_not_qualified",
+      "integration": [
+        "REUSE",
+        "UNVERIFIED"
+      ],
+      "target_owner": "Existing runtime; user constraint",
+      "artifact_modes": [
+        "ORIGINAL",
+        "EXPORTED",
+        "IN_MEMORY_RECIPE"
+      ],
+      "implementation": "ModelLoom contains asset-based proposers plus n-gram paths. Source workbench provides no evidence of approved lookahead/Jacobi capability or full distributed parity.",
+      "limitations": "Draft-model methods are excluded by user instruction. N-gram availability does not prove required quality parity; source LOW DRIFT/PASS cannot qualify it. Quantization changes weights, so execution equivalence must compare the same effective model/recipe/configuration, not assert quantization is lossless.",
+      "evidence": [
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/speculative-decoding/contracts.ts",
+          "line": 1,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/speculative-decoding/contracts.ts#L1"
+        },
+        {
+          "repository": "haowern98/ModelLoom",
+          "path": "packages/core/src/speculative-decoding/execution.ts",
+          "line": 4,
+          "url": "https://github.com/haowern98/ModelLoom/blob/c1f859b00a050b6ace14c8ac60011b779d479614/packages/core/src/speculative-decoding/execution.ts#L4"
+        },
+        {
+          "repository": "haowern98/model-quant",
+          "path": "src/components/EvalResults/EvalResultsView.tsx",
+          "line": 25,
+          "url": "https://github.com/haowern98/model-quant/blob/e855b00d0a228db0ec3623852afa58a718f55337/src/components/EvalResults/EvalResultsView.tsx#L25"
+        }
+      ],
+      "acceptance_probe": "Before enabling any eligible method, establish same-artifact/template/context/KV/sampler one-GPU reference and agreed exact greedy/distribution-equivalence protocol; no draft model.",
+      "tests_found_not_run": [],
+      "runtime_verified": false,
+      "target_implementation_started": false
+    }
+  ]
+}

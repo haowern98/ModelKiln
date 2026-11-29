@@ -1,0 +1,752 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-29",
+  "status": "passed-bounded-cpu-development",
+  "realm": "development-only",
+  "platform": "win32",
+  "architecture": "x64",
+  "node": "v24.21.0",
+  "cpuOnly": true,
+  "source": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "commit": "4f31296a907d73f3409f720429bcf31111615d77",
+    "archiveSha256": "acbc1be00cc17559164f635af6d69df4798b64c2f6504fc90da58cf4f3b80f3b",
+    "receiptPath": "out/workbench-foundation-source/source-receipt.json",
+    "receiptSha256": "4063ab5661d39e5087d62af36ccfeb2a9bcbf7bf1bcd3b7dd5de19834e835d10"
+  },
+  "profile": {
+    "name": "cpu-foundation-v1",
+    "abi": 1,
+    "cpuOnly": true,
+    "sourceReceiptSha256": "4063ab5661d39e5087d62af36ccfeb2a9bcbf7bf1bcd3b7dd5de19834e835d10",
+    "compiler": "MSVC-14.44.35207",
+    "compilerSha256": "88c8344236a27a6e727e0a8edc49aaa2690bdc7a9464b9d18cc7abe70a9f1c0d",
+    "buildReceiptPath": "out/workbench-foundation/development-package/build-receipt.json",
+    "buildReceiptSha256": "b6411e0c827dd32441dc6d5fca670c064fcb4b51d36941a10d704db0c4713bc7",
+    "backendFiles": [
+      {
+        "path": "ggml-base.dll",
+        "sha256": "2b2667cd0409092fe3b67ecbbc5143400f420f95300b8af39e81a7e6d0bb50d8"
+      },
+      {
+        "path": "ggml-cpu.dll",
+        "sha256": "249d5b184f459d63dd20e768941e17cc12d99d3872b95f0da31a8e181fa37caa"
+      },
+      {
+        "path": "ggml.dll",
+        "sha256": "014fbf88ecaa30ec177b68e28e6a317b509fab77895988d2904a30db55951ad6"
+      },
+      {
+        "path": "llama.dll",
+        "sha256": "9684452e59d0e5bf739eef696352b5dab0c26b373beb55b06d2f70d6cc2eb884"
+      },
+      {
+        "path": "workbench_control.exe",
+        "sha256": "c076ef74d340b69a0f253aefad6391728118a7678909a61aa300ec224302645d"
+      },
+      {
+        "path": "workbench_host.exe",
+        "sha256": "d8de6dc0a0253701319158e76173a475ea1ed2b1d348e7a5ab5e0a52fc970f0b"
+      }
+    ],
+    "context": {
+      "trainingLimit": 128,
+      "requested": 128,
+      "allocatedCapacity": 256,
+      "evaluatedTokenPositions": 2,
+      "reason": "Pinned engine aligns n_ctx to 256; observed in all three native inference logs."
+    }
+  },
+  "fixture": {
+    "path": "out/workbench-foundation/fixtures/tiny.gguf",
+    "sizeBytes": 80576,
+    "sha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+    "format": "GGUF v3",
+    "architecture": "llama",
+    "tensors": 11,
+    "sourceTensorType": "F32",
+    "blockCount": 1,
+    "embeddingLength": 32,
+    "vocabularySize": 259,
+    "contextLimit": 128
+  },
+  "validation": {
+    "build": {
+      "result": "passed",
+      "exitCode": 0,
+      "log": ".superpowers/sdd/2026-11-29-modelkiln-native-backend-foundation/final-native-envfix.log"
+    },
+    "ctest": {
+      "result": "passed",
+      "passed": 1,
+      "total": 1,
+      "exitCode": 0,
+      "log": ".superpowers/sdd/2026-11-29-modelkiln-native-backend-foundation/final-native-ctest-envfix.log"
+    },
+    "probe": {
+      "result": "passed",
+      "cases": [
+        "original",
+        "q8",
+        "f16",
+        "crash",
+        "ignore-stop"
+      ],
+      "exitCode": 0,
+      "log": ".superpowers/sdd/2026-11-29-modelkiln-native-backend-foundation/final-probe-envfix.log"
+    },
+    "typescript": {
+      "result": "passed",
+      "passed": 78,
+      "total": 78,
+      "log": ".superpowers/sdd/2026-11-29-modelkiln-native-backend-foundation/final-vitest-attempt2.log"
+    },
+    "scripts": {
+      "result": "passed",
+      "passed": 6,
+      "total": 6,
+      "log": ".superpowers/sdd/2026-11-29-modelkiln-native-backend-foundation/final-source-tests-attempt2.log"
+    },
+    "coreTypecheck": "passed",
+    "targetedLint": "passed",
+    "targetedFormatting": "passed"
+  },
+  "caseCounts": {
+    "nativeInference": 3,
+    "nativeLifecycleOnly": 2
+  },
+  "operation": {
+    "originalAndInMemoryRecipes": true,
+    "export": false,
+    "convertedTypes": [
+      "F16",
+      "Q8_0"
+    ],
+    "conversionLoadTypeVerified": true,
+    "sourceUnchanged": true,
+    "intermediateGgufWritten": false,
+    "numericalQualityEquivalenceClaimed": false
+  },
+  "qualification": {
+    "productionCatalogCapability": false,
+    "actualElectronAcceptance": false,
+    "realModels": false,
+    "gpu": false,
+    "distributedQualityProtocol": false,
+    "numericalQualityEquivalence": false,
+    "lenses": false,
+    "export": false,
+    "productionActivation": false
+  },
+  "rawArtifacts": {
+    "qualificationPath": "out/workbench-foundation/qualification.json",
+    "qualificationSha256": "940bb82470b0ca603c9aafc0c15837f82f4f28ffe2893b15ad697ea8febed630",
+    "buildReceiptPath": "out/workbench-foundation/development-package/build-receipt.json",
+    "buildReceiptSha256": "b6411e0c827dd32441dc6d5fca670c064fcb4b51d36941a10d704db0c4713bc7"
+  },
+  "cases": [
+    {
+      "case": "original",
+      "fixtureClass": "native-inference",
+      "sourceSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+      "executableSha256": "d8de6dc0a0253701319158e76173a475ea1ed2b1d348e7a5ab5e0a52fc970f0b",
+      "phase": "stopped",
+      "receipt": {
+        "schemaVersion": 1,
+        "event": "prepared",
+        "operationId": "9d5a3c4a-43ce-4acf-98fe-738df101e997",
+        "mode": "ORIGINAL",
+        "sourceSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+        "recipeSha256": null,
+        "backend": {
+          "abi": 1,
+          "profile": "cpu-foundation-v1",
+          "upstreamCommit": "4f31296a907d73f3409f720429bcf31111615d77"
+        },
+        "tensors": [
+          {
+            "name": "token_embd.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "output_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_q.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_k.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_v.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_output.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_gate.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_down.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_up.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          }
+        ],
+        "convertedTensors": 0,
+        "decodedTokens": 2,
+        "finiteLogits": true,
+        "sourceUnchanged": true,
+        "temporaryGgufWritten": false
+      },
+      "logs": [
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 workbench.stage stage=loading",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: loaded meta data with 17 key-value pairs and 0 tensors from (file*) (version GGUF V3 (latest)) ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output. ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   0:                       general.architecture str              = llama ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   1:                               general.name str              = ModelKiln CPU test fixture ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   2:                       llama.context_length u32              = 128 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   3:                     llama.embedding_length u32              = 32 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   4:                          llama.block_count u32              = 1 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   5:                  llama.feed_forward_length u32              = 64 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   6:                 llama.attention.head_count u32              = 4 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   7:              llama.attention.head_count_kv u32              = 4 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   8:                 llama.rope.dimension_count u32              = 8 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv   9:     llama.attention.layer_norm_rms_epsilon f32              = 0.000010 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv  10:                       tokenizer.ggml.model str              = llama ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv  11:                      tokenizer.ggml.tokens arr[str,259]     = [\"<unk>\", \"<s>\", \"</s>\", \"<0x00>\", \"<... ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv  12:                      tokenizer.ggml.scores arr[f32,259]     = [0.000000, 0.000000, 0.000000, 0.0000... ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv  13:            tokenizer.ggml.unknown_token_id u32              = 0 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv  14:                tokenizer.ggml.bos_token_id u32              = 1 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv  15:                tokenizer.ggml.eos_token_id u32              = 2 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_model_loader: - kv  16:               tokenizer.ggml.add_bos_token bool             = true ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 load_tensors: loading model tensors, this can take a while... (load_mode = none) ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 load_tensors: layer   0 assigned to device CPU, is_swa = 0 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 load_tensors: layer   1 assigned to device CPU, is_swa = 0 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 load_tensors:          CPU model buffer size =     0.10 MiB ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 workbench.stage stage=decoding",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: constructing llama_context ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_seq_max             = 1 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_ctx                 = 256 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_ctx_seq             = 256 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_batch               = 2 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_ubatch              = 2 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: causal_attn           = 1 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: flash_attn            = auto ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: kv_unified            = false ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: freq_base             = 10000.0 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: freq_scale            = 1 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_rs_seq              = 0 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_outputs_max         = 2 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_outputs_max_per_seq = 1 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: n_ctx_seq (256) > n_ctx_train (128) -- possible training context overflow ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context:        CPU  output buffer size =     0.00 MiB ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_kv_cache: layer   0: dev = CPU ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_kv_cache:        CPU KV buffer size =     0.03 MiB ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_kv_cache: size =    0.03 MiB (   256 cells,   1 layers,  1/1 seqs), K (f16):    0.02 MiB, V (f16):    0.02 MiB ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_kv_cache: attn_rot_k = 0, n_embd_head_k_all = 8 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_kv_cache: attn_rot_v = 0, n_embd_head_k_all = 8 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: enumerating backends ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 llama_context: backend_ptrs.size() = 1 ",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 workbench.stopped",
+        "operation=9d5a3c4a-43ce-4acf-98fe-738df101e997 session=3ffc099b-550c-45c1-b518-acb57d18e1b0 native.exit code=0 hex=0x00000000 stopping=true"
+      ],
+      "sourceUnchanged": true,
+      "temporaryGgufObserved": false,
+      "sealedHandlesReleasedAfterJobExit": true
+    },
+    {
+      "case": "q8",
+      "fixtureClass": "native-inference",
+      "sourceSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+      "executableSha256": "d8de6dc0a0253701319158e76173a475ea1ed2b1d348e7a5ab5e0a52fc970f0b",
+      "phase": "stopped",
+      "receipt": {
+        "schemaVersion": 1,
+        "event": "prepared",
+        "operationId": "0c5f8af4-3443-4ffd-81e5-acb60bff5c4f",
+        "mode": "IN_MEMORY_RECIPE",
+        "sourceSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+        "recipeSha256": "8ec00e035d270cc1dd5a2683e8cd6781d1fdf215547e001e91c5a6087eb8f463",
+        "backend": {
+          "abi": 1,
+          "profile": "cpu-foundation-v1",
+          "upstreamCommit": "4f31296a907d73f3409f720429bcf31111615d77"
+        },
+        "tensors": [
+          {
+            "name": "token_embd.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "output_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_q.weight",
+            "sourceType": "F32",
+            "requestedType": "Q8_0",
+            "effectiveType": "Q8_0",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_k.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_v.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_output.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_gate.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_down.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_up.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          }
+        ],
+        "convertedTensors": 1,
+        "decodedTokens": 2,
+        "finiteLogits": true,
+        "sourceUnchanged": true,
+        "temporaryGgufWritten": false
+      },
+      "logs": [
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b workbench.stage stage=loading",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: loaded meta data with 17 key-value pairs and 0 tensors from (file*) (version GGUF V3 (latest)) ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output. ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   0:                       general.architecture str              = llama ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   1:                               general.name str              = ModelKiln CPU test fixture ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   2:                       llama.context_length u32              = 128 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   3:                     llama.embedding_length u32              = 32 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   4:                          llama.block_count u32              = 1 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   5:                  llama.feed_forward_length u32              = 64 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   6:                 llama.attention.head_count u32              = 4 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   7:              llama.attention.head_count_kv u32              = 4 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   8:                 llama.rope.dimension_count u32              = 8 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv   9:     llama.attention.layer_norm_rms_epsilon f32              = 0.000010 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv  10:                       tokenizer.ggml.model str              = llama ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv  11:                      tokenizer.ggml.tokens arr[str,259]     = [\"<unk>\", \"<s>\", \"</s>\", \"<0x00>\", \"<... ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv  12:                      tokenizer.ggml.scores arr[f32,259]     = [0.000000, 0.000000, 0.000000, 0.0000... ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv  13:            tokenizer.ggml.unknown_token_id u32              = 0 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv  14:                tokenizer.ggml.bos_token_id u32              = 1 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv  15:                tokenizer.ggml.eos_token_id u32              = 2 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_model_loader: - kv  16:               tokenizer.ggml.add_bos_token bool             = true ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b load_tensors: loading model tensors, this can take a while... (load_mode = none) ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b load_tensors: layer   0 assigned to device CPU, is_swa = 0 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b load_tensors: layer   1 assigned to device CPU, is_swa = 0 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b load_tensors:          CPU model buffer size =     0.10 MiB ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b workbench.stage stage=decoding",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: constructing llama_context ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_seq_max             = 1 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_ctx                 = 256 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_ctx_seq             = 256 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_batch               = 2 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_ubatch              = 2 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: causal_attn           = 1 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: flash_attn            = auto ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: kv_unified            = false ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: freq_base             = 10000.0 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: freq_scale            = 1 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_rs_seq              = 0 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_outputs_max         = 2 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_outputs_max_per_seq = 1 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: n_ctx_seq (256) > n_ctx_train (128) -- possible training context overflow ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context:        CPU  output buffer size =     0.00 MiB ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_kv_cache: layer   0: dev = CPU ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_kv_cache:        CPU KV buffer size =     0.03 MiB ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_kv_cache: size =    0.03 MiB (   256 cells,   1 layers,  1/1 seqs), K (f16):    0.02 MiB, V (f16):    0.02 MiB ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_kv_cache: attn_rot_k = 0, n_embd_head_k_all = 8 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_kv_cache: attn_rot_v = 0, n_embd_head_k_all = 8 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: enumerating backends ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b llama_context: backend_ptrs.size() = 1 ",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b workbench.stopped",
+        "operation=0c5f8af4-3443-4ffd-81e5-acb60bff5c4f session=05ec083f-3d12-4778-a696-b7fb82c9bc3b native.exit code=0 hex=0x00000000 stopping=true"
+      ],
+      "sourceUnchanged": true,
+      "temporaryGgufObserved": false,
+      "sealedHandlesReleasedAfterJobExit": true
+    },
+    {
+      "case": "f16",
+      "fixtureClass": "native-inference",
+      "sourceSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+      "executableSha256": "d8de6dc0a0253701319158e76173a475ea1ed2b1d348e7a5ab5e0a52fc970f0b",
+      "phase": "stopped",
+      "receipt": {
+        "schemaVersion": 1,
+        "event": "prepared",
+        "operationId": "aa48b3bc-e298-4358-94ae-232165428012",
+        "mode": "IN_MEMORY_RECIPE",
+        "sourceSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+        "recipeSha256": "1fb836967a2260c18e15d9cfed99411b32355f0dd257f75f903c2e5f3fd61f1a",
+        "backend": {
+          "abi": 1,
+          "profile": "cpu-foundation-v1",
+          "upstreamCommit": "4f31296a907d73f3409f720429bcf31111615d77"
+        },
+        "tensors": [
+          {
+            "name": "token_embd.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "output_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_q.weight",
+            "sourceType": "F32",
+            "requestedType": "F16",
+            "effectiveType": "F16",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_k.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_v.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.attn_output.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_norm.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_gate.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_down.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          },
+          {
+            "name": "blk.0.ffn_up.weight",
+            "sourceType": "F32",
+            "requestedType": "F32",
+            "effectiveType": "F32",
+            "verified": true
+          }
+        ],
+        "convertedTensors": 1,
+        "decodedTokens": 2,
+        "finiteLogits": true,
+        "sourceUnchanged": true,
+        "temporaryGgufWritten": false
+      },
+      "logs": [
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 workbench.stage stage=loading",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: loaded meta data with 17 key-value pairs and 0 tensors from (file*) (version GGUF V3 (latest)) ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output. ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   0:                       general.architecture str              = llama ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   1:                               general.name str              = ModelKiln CPU test fixture ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   2:                       llama.context_length u32              = 128 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   3:                     llama.embedding_length u32              = 32 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   4:                          llama.block_count u32              = 1 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   5:                  llama.feed_forward_length u32              = 64 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   6:                 llama.attention.head_count u32              = 4 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   7:              llama.attention.head_count_kv u32              = 4 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   8:                 llama.rope.dimension_count u32              = 8 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv   9:     llama.attention.layer_norm_rms_epsilon f32              = 0.000010 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv  10:                       tokenizer.ggml.model str              = llama ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv  11:                      tokenizer.ggml.tokens arr[str,259]     = [\"<unk>\", \"<s>\", \"</s>\", \"<0x00>\", \"<... ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv  12:                      tokenizer.ggml.scores arr[f32,259]     = [0.000000, 0.000000, 0.000000, 0.0000... ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv  13:            tokenizer.ggml.unknown_token_id u32              = 0 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv  14:                tokenizer.ggml.bos_token_id u32              = 1 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv  15:                tokenizer.ggml.eos_token_id u32              = 2 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_model_loader: - kv  16:               tokenizer.ggml.add_bos_token bool             = true ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 load_tensors: loading model tensors, this can take a while... (load_mode = none) ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 load_tensors: layer   0 assigned to device CPU, is_swa = 0 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 load_tensors: layer   1 assigned to device CPU, is_swa = 0 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 load_tensors:          CPU model buffer size =     0.10 MiB ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 workbench.stage stage=decoding",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: constructing llama_context ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_seq_max             = 1 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_ctx                 = 256 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_ctx_seq             = 256 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_batch               = 2 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_ubatch              = 2 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: causal_attn           = 1 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: flash_attn            = auto ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: kv_unified            = false ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: freq_base             = 10000.0 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: freq_scale            = 1 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_rs_seq              = 0 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_outputs_max         = 2 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_outputs_max_per_seq = 1 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: n_ctx_seq (256) > n_ctx_train (128) -- possible training context overflow ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context:        CPU  output buffer size =     0.00 MiB ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_kv_cache: layer   0: dev = CPU ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_kv_cache:        CPU KV buffer size =     0.03 MiB ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_kv_cache: size =    0.03 MiB (   256 cells,   1 layers,  1/1 seqs), K (f16):    0.02 MiB, V (f16):    0.02 MiB ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_kv_cache: attn_rot_k = 0, n_embd_head_k_all = 8 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_kv_cache: attn_rot_v = 0, n_embd_head_k_all = 8 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: enumerating backends ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 llama_context: backend_ptrs.size() = 1 ",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 workbench.stopped",
+        "operation=aa48b3bc-e298-4358-94ae-232165428012 session=2d954a29-e290-4e99-b54d-f5284453b5f5 native.exit code=0 hex=0x00000000 stopping=true"
+      ],
+      "sourceUnchanged": true,
+      "temporaryGgufObserved": false,
+      "sealedHandlesReleasedAfterJobExit": true
+    },
+    {
+      "case": "crash",
+      "fixtureClass": "native-lifecycle-only",
+      "sourceSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+      "executableSha256": "973b8b6ee5465dba2ad5d629ceb2b14862be09b7d07eca55e99c2d708dacce0e",
+      "phase": "failed",
+      "logs": [
+        "operation=abba5c60-52e0-4404-a5f7-9d7ada4e4246 session=6a31f3ac-fddb-44bf-af25-8e540bf8bfb5 workbench.stage stage=loading",
+        "operation=abba5c60-52e0-4404-a5f7-9d7ada4e4246 session=6a31f3ac-fddb-44bf-af25-8e540bf8bfb5 native.exit code=3221225477 hex=0xc0000005 stopping=false"
+      ],
+      "sourceUnchanged": true,
+      "temporaryGgufObserved": false,
+      "sealedHandlesReleasedAfterJobExit": true
+    },
+    {
+      "case": "ignore-stop",
+      "fixtureClass": "native-lifecycle-only",
+      "sourceSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+      "executableSha256": "973b8b6ee5465dba2ad5d629ceb2b14862be09b7d07eca55e99c2d708dacce0e",
+      "phase": "stopped",
+      "logs": [
+        "operation=34504888-872c-41b7-890e-c8630816fc22 session=c655d524-c5a1-4bbe-a4a0-f4a3304873a0 workbench.stage stage=loading",
+        "operation=34504888-872c-41b7-890e-c8630816fc22 session=c655d524-c5a1-4bbe-a4a0-f4a3304873a0 native.exit code=1 hex=0x00000001 stopping=true"
+      ],
+      "sourceUnchanged": true,
+      "temporaryGgufObserved": false,
+      "sealedHandlesReleasedAfterJobExit": true
+    }
+  ],
+  "revision": {
+    "date": "2026-11-29",
+    "reason": "Closed synthetic profile removed; real-model loading, PTSS conversion rules and threaded hashing added. The synthetic-fixture evidence above still stands as CPU-only coverage of lifecycle, cancellation and verification guards; it no longer describes the accepted model scope.",
+    "removedLimits": [
+      "1 MiB file cap",
+      "64 tensor cap",
+      "closed metadata allowlist",
+      "general.architecture == llama",
+      "vocabulary <= 1024",
+      "hardcoded n_ctx = 128",
+      "all bounded_u32 dimension caps"
+    ],
+    "added": {
+      "realModelLoading": true,
+      "conversionRules": {
+        "source": "ported unchanged from model-quant/PTSS",
+        "supportedTargets": [
+          "BF16",
+          "F16",
+          "Q8_0",
+          "Q6_K",
+          "Q5_K",
+          "Q5_1",
+          "Q5_0",
+          "Q4_K",
+          "Q4_1",
+          "Q4_0",
+          "Q3_K",
+          "Q2_K"
+        ],
+        "families": {
+          "full": "any",
+          "q8_0": "q8/legacy/k",
+          "legacy": "legacy",
+          "k": "k",
+          "other": "never"
+        },
+        "equalOrSmaller": true,
+        "eligibleNames": "rejects bias, norm, rope, scale",
+        "decodableSource": true,
+        "importanceMatrix": false
+      },
+      "verification": {
+        "loadedTypeAndShapeGuard": true,
+        "byteReadbackGuard": true,
+        "guardsProvenToReject": true,
+        "mutationTested": true,
+        "injectionCompiledOutOfProduction": true
+      },
+      "performance": {
+        "threadedChunkedHash": true,
+        "digestDiffersFromStraightSha256": true,
+        "deferredDecode": true,
+        "perTensorProgress": true
+      }
+    },
+    "realModelEvidence": {
+      "model": "Qwen3.5-2B-Q4_K_M.gguf",
+      "architecture": "qwen35",
+      "sizeBytes": 1270808032,
+      "tensors": 320,
+      "tensorTypes": {
+        "Q4_K": 152,
+        "F32": 133,
+        "Q5_K": 18,
+        "Q6_K": 17
+      },
+      "loaded": true,
+      "decoded": true,
+      "logits": 248320,
+      "conversionExercise": {
+        "mode": "Q4_K -> Q3_K",
+        "tensors": [
+          "blk.0.attn_gate.weight",
+          "blk.1.attn_gate.weight",
+          "blk.0.ffn_gate.weight"
+        ],
+        "converted": 3,
+        "effectiveTypeVerified": true,
+        "sourceUnchanged": true
+      },
+      "timingsWarmCacheMs": {
+        "hash": 750,
+        "load": 5400,
+        "decode": 200
+      },
+      "qualityMeasured": false
+    },
+    "stillUnqualified": [
+      "GPU backends",
+      "multimodal/projector input",
+      "GGUF export",
+      "numerical quality of any conversion",
+      "Logit Lens",
+      "Jacobian Lens",
+      "actual Electron acceptance"
+    ]
+  }
+}

@@ -161,6 +161,21 @@ The completed development subset covers pinned source preparation, a compiled CP
 - [ ] **Step 3: Compare to a task-specific reference.**
   First approve numeric reference/tolerance for this task, then run `pnpm --filter @modelloom/core exec vitest run src/workbench/lenses.test.ts` and `node packages/core/scripts/probe-workbench.mjs --case out/workbench-foundation/logit-lens-case.json`. Expected: finite, position-bound outputs, honest limits, observed timing (not a throughput target); GPU case requires separate approval.
 
+  **Numeric reference and tolerance — approved 2026-11-30 (CPU/F32 profile only).** The reference is independent, not PTSS:
+  - Capture known layer/token residuals from the pinned stock engine `4f31296a907d73f3409f720429bcf31111615d77`, *independently of the Logit Lens patch*.
+  - A test-only Float64 implementation then applies the correct final normalization, output head, scaling/soft-cap and full-vocabulary softmax.
+  - Save its inputs and complete outputs as a hashed `logit-lens-cpu-f32-v1` golden dataset.
+  - PTSS output is a secondary migration comparison only. The implementation must never generate its own expected answers.
+
+  Acceptance limits (proposed initial CPU/F32, **not** measured PTSS accuracy):
+
+  | Quantity | Absolute tolerance | Relative tolerance |
+  | --- | --- | --- |
+  | Pre-sampler logits | 1e-4 | 1e-4 |
+  | Full-vocabulary probabilities | 1e-6 | 1e-4 |
+
+  Every compared value satisfies `|actual - reference| <= atol + rtol * |reference|`. Additionally required: exact model/recipe hashes, token positions, layer identities and dimensions; reject NaN/Infinity; top-64 membership/order must match where logit gaps exceed the combined error bounds, with numerical ties handled explicitly; final-layer logits must match the same engine's sampler-free ordinary output; and capture positions must be verified independently, because matching calculations alone cannot detect a wrong layer/token tap. Quantized heads and GPU execution need separate qualification.
+
 
 ### Task 6: Qualify Jacobian Asset and Isolated Replay
 
@@ -173,6 +188,10 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 - [ ] **Step 2: Approve gates for affected work.**
   Before real asset probing, record origin/digest/compatibility and approve numeric reference/tolerance, bounded analysis memory/time, and authorized fixture use. Approve retention defaults before persistent companion storage. Distribution rights remain a release/distribution gate per spec 11, not a prerequisite for synthetic reader tests. These Task 6 gates do not block Tasks 1–4.
+
+  **Asset availability — checked 2026-11-30, real-asset qualification is blocked.** No verified local copy of either asset (`…mijlens`, `raw.pt`) exists on this machine; the project folders, model caches, Downloads and Documents were searched. The earlier audit located the converted asset only on PTSS, the other PC:
+  `C:\p2-jlens-regression\artifacts\jlens\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens`.
+  The recovered source and recorded hashes are present here, but not the bytes. Synthetic-reader tests can proceed; real-asset tests require transferring the existing PTSS asset outside the repo and verifying it against the pinned hash `b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208` before any probing.
 
 - [ ] **Step 3: Implement the neutral reader in the external worker.**
   Port the `MIJLENS1` reader into `native/workbench-host/src/jacobian_lens.cpp` (and a header if needed). The TypeScript owner handles only validated metadata and operation controls; the renderer never needs to load the matrix. An existing optional Python converter may remain an external offline tool; add no converter to Electron and no Rust port.

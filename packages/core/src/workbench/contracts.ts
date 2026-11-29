@@ -5,9 +5,11 @@ import { MAX_CONTROL_BYTES } from '../runtime/contracts.js';
 /** Development CPU profile only; decoding data is not authority to launch a package. */
 export const WORKBENCH_PROFILE = 'cpu-foundation-v1';
 export const WORKBENCH_UPSTREAM = '4f31296a907d73f3409f720429bcf31111615d77';
-/** `tensors` bounds a receipt, not a model. The 1 MiB control cap is the real
- *  ceiling on a recipe, at roughly 8,000 assignments. */
-export const WORKBENCH_LIMITS = Object.freeze({ controlBytes: MAX_CONTROL_BYTES, tensors: 4096 });
+/** The serialized byte cap is the only bound on a request or receipt: a
+ *  document that fits is valid regardless of how many tensors it names. There
+ *  is deliberately no tensor-count limit, because a model's tensor count is a
+ *  property of the model, not of this protocol. */
+export const WORKBENCH_LIMITS = Object.freeze({ controlBytes: MAX_CONTROL_BYTES });
 /** Types a request or receipt may name. `F32` is included because unchanged
  *  tensors report it; it is not a conversion *target* in the worker, which
  *  rejects F32 as a recipe assignment. */
@@ -90,7 +92,7 @@ function quant(value: unknown): TargetType {
   return value as TargetType;
 }
 function assignments(input: unknown): readonly TensorAssignment[] {
-  if (!Array.isArray(input) || !input.length || input.length > WORKBENCH_LIMITS.tensors) fail();
+  if (!Array.isArray(input) || !input.length) fail();
   const seen = new Set<string>();
   const result = input.map((entry) => {
     const row = object(entry, ['name', 'type']);
@@ -194,7 +196,6 @@ export function decodePreparedReceipt(
     if (
       !Number.isSafeInteger(expectedTensorCount) ||
       expectedTensorCount < 1 ||
-      expectedTensorCount > WORKBENCH_LIMITS.tensors ||
       !Array.isArray(v.tensors) ||
       v.tensors.length !== expectedTensorCount
     )

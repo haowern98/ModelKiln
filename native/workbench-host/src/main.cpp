@@ -61,7 +61,8 @@ modelkiln::Request parse(const std::filesystem::path & file) {
         keys(recipe, {"sha256", "assignments"});
         result.recipe_sha256 = text(recipe["sha256"], std::regex("[a-f0-9]{64}"));
         const auto & targets = recipe["assignments"];
-        if (!targets.is_array() || targets.empty() || targets.size() > 4096) invalid();
+        // No assignment-count cap: the 1 MiB descriptor size above is the bound.
+        if (!targets.is_array() || targets.empty()) invalid();
         std::set<std::string> seen;
         for (const auto & target : targets) {
             keys(target, {"name", "type"});

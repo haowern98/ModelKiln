@@ -45,7 +45,9 @@ node packages/core/scripts/probe-workbench.mjs
 
 The probe uses a deterministic synthetic GGUF v3 Llama fixture with 11 F32 tensors, one block, embedding size 32, vocabulary size 259, and training context limit 128. It requests context 128 and decodes two fixed token IDs; the pinned engine aligns actual context/KV allocation to 256 cells, as recorded in the inference logs.
 
-The synthetic fixture exists for fast CPU-only coverage of lifecycle, cancellation and the verification guards. It is not a model-size limit. The worker now opens ordinary GGUF files: any architecture the pinned engine supports, with no cap on file size, tensor count, metadata keys or tensor dimensions. Tensor data is streamed per row rather than buffered, so model size is bounded by available memory rather than by a hard limit. A file must still be GGUF v3, at least 24 bytes, and every source tensor must be present, uniquely named and covered by the recipe.
+The synthetic fixture exists for fast CPU-only coverage of lifecycle, cancellation and the verification guards. It is not a model-size limit. The worker now opens ordinary GGUF files: any architecture the pinned engine supports, with no cap on file size, tensor count, metadata keys or tensor dimensions. Tensor data is streamed in 64 MiB chunks rather than buffered whole, so model size is bounded by available memory rather than by a hard limit. A file must still be GGUF v3, at least 24 bytes, and every source tensor must be present, uniquely named and covered by the recipe.
+
+The control protocol has no tensor-count limit either. A request descriptor or prepared receipt is bounded only by its serialized size — 1 MiB on both sides — so a document that fits is valid however many tensors it names. Nothing in the protocol infers a model property from a count.
 
 Verified against `Qwen3.5-2B-Q4_K_M.gguf` — 1.27 GB, 320 tensors, `qwen35` architecture — which opens, decodes, and converts Q4_K → Q3_K on request.
 

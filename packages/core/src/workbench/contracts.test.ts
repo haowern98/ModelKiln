@@ -109,4 +109,40 @@ describe('workbench preparation contracts', () => {
       'INVALID_WORKBENCH_RECEIPT',
     );
   });
+
+  // A model's tensor count is a property of the model, not of this protocol.
+  // Bounding it by count rejected valid models well before the serialized size
+  // limit; the byte cap is the only bound.
+  it.each([4_097, 9_000])('accepts a receipt with %i tensors, bounded by size alone', (count) => {
+    const tensors = Array.from({ length: count }, (_, index) => ({
+      name: `blk.${index}.ffn_gate_exps`,
+      sourceType: 'F32',
+      requestedType: 'F32',
+      effectiveType: 'F32',
+      verified: true,
+    }));
+    const value = decodePreparedReceipt(
+      { ...receipt(), mode: 'ORIGINAL', recipeSha256: null, tensors, convertedTensors: 0 },
+      decodeWorkbenchRequest({ ...request(), mode: 'ORIGINAL', recipe: null }),
+      count,
+    );
+    expect(value.tensors).toHaveLength(count);
+  });
+
+  it('still rejects a receipt that exceeds the serialized byte cap', () => {
+    const tensors = Array.from({ length: 40_000 }, (_, index) => ({
+      name: `blk.${index}.ffn_gate_up_exps.weight`,
+      sourceType: 'F32',
+      requestedType: 'F32',
+      effectiveType: 'F32',
+      verified: true,
+    }));
+    expect(() =>
+      decodePreparedReceipt(
+        { ...receipt(), mode: 'ORIGINAL', recipeSha256: null, tensors, convertedTensors: 0 },
+        decodeWorkbenchRequest({ ...request(), mode: 'ORIGINAL', recipe: null }),
+        tensors.length,
+      ),
+    ).toThrow('INVALID_WORKBENCH_RECEIPT');
+  });
 });

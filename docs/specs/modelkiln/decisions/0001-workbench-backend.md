@@ -30,7 +30,8 @@ The first worker prepares one original or immutable recipe-backed model and deco
 Current acceptance is:
 
 - Any GGUF v3 whose architecture the pinned engine supports — 232 architectures in `src/llama-arch.cpp`, including `llama`, `qwen35`, `gemma3`, `deepseek2`, `nemotron_h`, `mamba` and `gpt-oss`.
-- No cap on file size, tensor count, metadata key count or tensor dimensions. Model size is bounded by available memory; the loader streams tensor data per row rather than mapping or buffering the whole file.
+- No cap on file size, tensor count, metadata key count or tensor dimensions. Model size is bounded by available memory; the loader streams tensor data in 64 MiB chunks rather than mapping or buffering the whole file.
+- The control protocol is bounded by serialized size alone — 1 MiB for a request descriptor and 1 MiB for a prepared receipt. There is no tensor-count or assignment-count limit; a document that fits within the byte cap is valid.
 - A minimum file size of 24 bytes, and structural checks that every source tensor is present, uniquely named, and covered by the recipe with no extras.
 - Source tensors may be any type the engine can decode to F32. Requested target types are limited to the twelve in the conversion rules below.
 

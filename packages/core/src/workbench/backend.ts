@@ -66,8 +66,7 @@ export function createWorkbenchAdapter(options: Options) {
         if (
           request.operationId !== selection.operationId ||
           !Number.isSafeInteger(lease.expectedTensorCount) ||
-          lease.expectedTensorCount < 1 ||
-          lease.expectedTensorCount > WORKBENCH_LIMITS.tensors
+          lease.expectedTensorCount < 1
         )
           throw Error('INVALID_WORKBENCH_CONTROL');
         if (signal.aborted || closed) throw Error('CANCELLED');

@@ -1,0 +1,486 @@
+--- a/include/llama.h	2026-10-01 01:39:53.000000000 +0800
++++ b/include/llama.h	2026-11-30 02:57:11.574094000 +0800
+@@ -1141,6 +1141,25 @@
+     // returns NULL for invalid ids.
+     LLAMA_API float * llama_get_logits_ith(struct llama_context * ctx, int32_t i);
+ 
++    // Experimental Logit Lens outputs. Enabled contexts expose the actual top candidates
++    // from compatible per-layer residual projections after the most recent decode.
++    struct llama_logit_lens_layer {
++        int32_t             layer;
++        const llama_token * token_ids;
++        const float       * logits;
++        uint32_t            candidate_count;
++        const float       * probabilities;
++        // Pre-final-norm residual for the requested output row, width n_embd.
++        const float       * residual;
++        uint32_t            residual_count;
++    };
++
++    LLAMA_API void llama_set_logit_lens_enabled(struct llama_context * ctx, bool enabled);
++    LLAMA_API bool llama_logit_lens_is_supported(const struct llama_context * ctx);
++    LLAMA_API int32_t llama_get_logit_lens_layer_count(const struct llama_context * ctx);
++    LLAMA_API const struct llama_logit_lens_layer * llama_get_logit_lens_layer(
++            const struct llama_context * ctx, int32_t index);
++
+     // Get all output token embeddings.
+     // when pooling_type == LLAMA_POOLING_TYPE_NONE or when using a generative model,
+     // the embeddings for which llama_batch.logits[i] != 0 are stored contiguously
+--- a/src/llama-context.cpp	2026-10-01 01:39:53.000000000 +0800
++++ b/src/llama-context.cpp	2026-11-30 02:57:54.048941200 +0800
+@@ -963,6 +963,31 @@
+     }
+ }
+ 
++void llama_context::set_logit_lens_enabled(bool enabled) {
++    if (logit_lens_enabled == enabled) {
++        return;
++    }
++    logit_lens_enabled = enabled;
++    logit_lens_supported = false;
++    logit_lens_outputs.clear();
++    sched_need_reserve = true;
++}
++
++bool llama_context::logit_lens_is_supported() const {
++    return logit_lens_supported;
++}
++
++int32_t llama_context::get_logit_lens_layer_count() const {
++    return static_cast<int32_t>(logit_lens_outputs.size());
++}
++
++const llama_logit_lens_layer * llama_context::get_logit_lens_layer(int32_t index) const {
++    if (index < 0 || static_cast<size_t>(index) >= logit_lens_outputs.size()) {
++        return nullptr;
++    }
++    return &logit_lens_outputs[static_cast<size_t>(index)].view;
++}
++
+ float * llama_context::get_embeddings() {
+     output_reorder();
+ 
+@@ -1948,6 +1973,60 @@
+             }
+         }
+ 
++        logit_lens_outputs.clear();
++        logit_lens_supported = false;
++        if (logit_lens_enabled && n_outputs == 1) {
++            const auto & lens_tensors = res->get_logit_lens();
++            if (!lens_tensors.empty()) {
++                logit_lens_outputs.reserve(lens_tensors.size());
++                for (const auto & lens : lens_tensors) {
++                    if (lens.token_ids == nullptr || lens.logits == nullptr || lens.probabilities == nullptr
++                            || ggml_nelements(lens.token_ids) != 64
++                            || ggml_nelements(lens.logits) != 64
++                            || ggml_nelements(lens.probabilities) != 64) {
++                        logit_lens_outputs.clear();
++                        break;
++                    }
++                    auto & output = logit_lens_outputs.emplace_back();
++                    output.token_ids.resize(64);
++                    output.logits.resize(64);
++                    output.probabilities.resize(64);
++                    output.view.layer = lens.layer;
++                    output.view.token_ids = output.token_ids.data();
++                    output.view.logits = output.logits.data();
++                    output.view.candidate_count = 64;
++                    output.view.probabilities = output.probabilities.data();
++
++                    // Residual rows: [n_embd, n_outputs]. Exposed so an independent
++                    // reference can recompute this readout; zero length if absent.
++                    uint32_t residual_count = 0;
++                    if (lens.residual != nullptr && lens.residual->ne[0] <= 65536) {
++                        residual_count = static_cast<uint32_t>(lens.residual->ne[0]);
++                        output.residual.resize(residual_count);
++                        const auto backend_residual = ggml_backend_sched_get_tensor_backend(sched.get(), lens.residual);
++                        if (backend_residual != nullptr) {
++                            ggml_backend_tensor_get_async(
++                                backend_residual, lens.residual, output.residual.data(), 0, residual_count*sizeof(float));
++                            output.view.residual = output.residual.data();
++                            output.view.residual_count = residual_count;
++                        }
++                    }
++
++                    const auto backend_ids = ggml_backend_sched_get_tensor_backend(sched.get(), lens.token_ids);
++                    const auto backend_logits = ggml_backend_sched_get_tensor_backend(sched.get(), lens.logits);
++                    const auto backend_probabilities = ggml_backend_sched_get_tensor_backend(sched.get(), lens.probabilities);
++                    GGML_ASSERT(backend_ids != nullptr && backend_logits != nullptr && backend_probabilities != nullptr);
++                    ggml_backend_tensor_get_async(
++                        backend_ids, lens.token_ids, output.token_ids.data(), 0, 64*sizeof(llama_token));
++                    ggml_backend_tensor_get_async(
++                        backend_logits, lens.logits, output.logits.data(), 0, 64*sizeof(float));
++                    ggml_backend_tensor_get_async(
++                        backend_probabilities, lens.probabilities, output.probabilities.data(), 0, 64*sizeof(float));
++                }
++                logit_lens_supported = !logit_lens_outputs.empty();
++            }
++        }
++
+         // extract embeddings
+         if (embd.data && t_embd && n_outputs > 0) {
+             ggml_backend_t backend_embd = ggml_backend_sched_get_tensor_backend(sched.get(), t_embd);
+@@ -2570,6 +2649,7 @@
+         /*.prec_policy =*/ &model.prec_policy,
+         /*.samplers    =*/ sampling.samplers,
+         /*.n_outputs   =*/ n_outputs,
++        /*.logit_lens_enabled =*/ logit_lens_enabled,
+         /*.cb          =*/ graph_get_cb(),
+         /*.res         =*/ res,
+     };
+@@ -3984,6 +4064,24 @@
+     return res;
+ }
+ 
++void llama_set_logit_lens_enabled(llama_context * ctx, bool enabled) {
++    if (ctx != nullptr) {
++        ctx->set_logit_lens_enabled(enabled);
++    }
++}
++
++bool llama_logit_lens_is_supported(const llama_context * ctx) {
++    return ctx != nullptr && ctx->logit_lens_is_supported();
++}
++
++int32_t llama_get_logit_lens_layer_count(const llama_context * ctx) {
++    return ctx == nullptr ? 0 : ctx->get_logit_lens_layer_count();
++}
++
++const llama_logit_lens_layer * llama_get_logit_lens_layer(const llama_context * ctx, int32_t index) {
++    return ctx == nullptr ? nullptr : ctx->get_logit_lens_layer(index);
++}
++
+ float * llama_get_embeddings(llama_context * ctx) {
+     ctx->synchronize();
+ 
+--- a/src/llama-context.h	2026-10-01 01:39:53.000000000 +0800
++++ b/src/llama-context.h	2026-11-30 02:57:21.615257700 +0800
+@@ -82,6 +82,11 @@
+     float * get_logits();
+     float * get_logits_ith(int32_t i);
+ 
++    void set_logit_lens_enabled(bool enabled);
++    bool logit_lens_is_supported() const;
++    int32_t get_logit_lens_layer_count() const;
++    const llama_logit_lens_layer * get_logit_lens_layer(int32_t index) const;
++
+     float * get_embeddings();
+     float * get_embeddings_ith(int32_t i);
+     float * get_embeddings_seq(llama_seq_id seq_id);
+@@ -342,6 +347,18 @@
+     uint32_t n_input_tensors = 0; // number of tensors marked as input during the last graph reserve
+     uint32_t n_outputs = 0; // number of actually-used outputs in the current ubatch or last logical batch
+ 
++    struct logit_lens_output {
++        llama_logit_lens_layer view = {};
++        std::vector<llama_token> token_ids;
++        std::vector<float> logits;
++        std::vector<float> probabilities;
++        std::vector<float> residual;
++    };
++
++    bool logit_lens_enabled = false;
++    bool logit_lens_supported = false;
++    std::vector<logit_lens_output> logit_lens_outputs;
++
+     std::vector<int32_t> output_ids; // map batch token positions to ids of the logits and embd buffers
+ 
+     struct swap_info {
+--- a/src/llama-graph.cpp	2026-10-01 01:39:53.000000000 +0800
++++ b/src/llama-graph.cpp	2026-11-30 02:57:27.675780400 +0800
+@@ -1339,6 +1339,7 @@
+     t_sampled_probs.clear();
+     t_sampled_logits.clear();
+     t_candidates.clear();
++    t_logit_lens.clear();
+ 
+     params = {};
+ 
+@@ -1406,6 +1407,20 @@
+             ggml_set_output(tensor);
+         }
+     }
++    for (const auto & lens : t_logit_lens) {
++        if (lens.residual != nullptr) {
++            ggml_set_output(lens.residual);
++        }
++        if (lens.token_ids != nullptr) {
++            ggml_set_output(lens.token_ids);
++        }
++        if (lens.logits != nullptr) {
++            ggml_set_output(lens.logits);
++        }
++        if (lens.probabilities != nullptr) {
++            ggml_set_output(lens.probabilities);
++        }
++    }
+ }
+ 
+ bool llm_graph_result::can_reuse(const llm_graph_params & params) {
+@@ -1485,6 +1500,7 @@
+     norm_rms_eps     (hparams.f_norm_rms_eps),
+     n_tokens         (ubatch.n_tokens),
+     n_outputs        (params.n_outputs),
++    logit_lens_enabled(params.logit_lens_enabled),
+     n_ctx_orig       (cparams.n_ctx_orig_yarn),
+     pooling_type     (cparams.pooling_type),
+     rope_type        (hparams.rope_type),
+@@ -1504,11 +1520,153 @@
+     }
+ 
+ void llm_graph_context::cb(ggml_tensor * cur, const char * name, int il) const {
++    if (strcmp(name, "l_out") == 0) {
++        capture_logit_lens_residual(cur, il);
++    }
+     if (cb_func) {
+         cb_func(ubatch, cur, name, il);
+     }
+ }
+ 
++void llm_graph_context::capture_logit_lens_residual(ggml_tensor * cur, int il) const {
++    if (logit_lens_enabled && il >= 0 && cur != nullptr) {
++        logit_lens_residuals.push_back({il, cur});
++    }
++}
++
++void llm_graph_context::build_logit_lens(
++        ggml_tensor * output_norm,
++        ggml_tensor * output,
++        ggml_tensor * output_s) {
++    constexpr int k_candidate_count = 64;
++
++    if (!logit_lens_enabled) {
++        return;
++    }
++    if (n_outputs != 1) {
++        return;
++    }
++    if (logit_lens_residuals.empty()) {
++        return;
++    }
++    if (output_norm == nullptr || output == nullptr) {
++        return;
++    }
++    if (loras != nullptr && !loras->empty()) {
++        return;
++    }
++
++    // A compatible graph must expose the same final norm and output projection that
++    // normal generation uses. Anything more complex remains unavailable, never guessed.
++    ggml_tensor * norm_weighted = res->t_embd;
++    if (norm_weighted == nullptr || norm_weighted->op != GGML_OP_MUL || norm_weighted->src[1] != output_norm) {
++        return;
++    }
++    ggml_tensor * norm = norm_weighted->src[0];
++    if (norm == nullptr) {
++        return;
++    }
++    llm_norm_type norm_type;
++    if (norm->op == GGML_OP_RMS_NORM) {
++        norm_type = LLM_NORM_RMS;
++    } else if (norm->op == GGML_OP_NORM) {
++        norm_type = LLM_NORM;
++    } else {
++        return;
++    }
++
++    const auto scale_value = [](const ggml_tensor * tensor, float & scale) {
++        if (tensor == nullptr || tensor->op != GGML_OP_SCALE) {
++            return false;
++        }
++        float params[2];
++        std::memcpy(params, tensor->op_params, sizeof(params));
++        if (params[1] != 0.0f) {
++            return false;
++        }
++        scale = params[0];
++        return true;
++    };
++
++    ggml_tensor * projection = res->t_logits;
++    float logit_softcap = 0.0f;
++    if (scale_value(projection, logit_softcap)) {
++        if (logit_softcap == 0.0f) {
++            return;
++        }
++        projection = projection->src[0];
++        if (projection == nullptr || projection->op != GGML_OP_UNARY
++                || ggml_get_unary_op(projection) != GGML_UNARY_OP_TANH) {
++            return;
++        }
++        projection = projection->src[0];
++        float inverse_softcap = 0.0f;
++        if (!scale_value(projection, inverse_softcap) || inverse_softcap != 1.0f / logit_softcap) {
++            return;
++        }
++        projection = projection->src[0];
++    }
++    if (output_s != nullptr) {
++        if (projection == nullptr || projection->op != GGML_OP_MUL || projection->src[1] != output_s) {
++            return;
++        }
++        projection = projection->src[0];
++    }
++    if (projection == nullptr || projection->op != GGML_OP_MUL_MAT
++            || projection->src[0] != output || projection->src[1] != res->t_embd) {
++        return;
++    }
++
++    ggml_tensor * inp_out_ids = nullptr;
++    for (const auto & input : res->inputs) {
++        const auto * out_ids_input = dynamic_cast<const llm_graph_input_out_ids *>(input.get());
++        if (out_ids_input != nullptr) {
++            inp_out_ids = out_ids_input->out_ids;
++            break;
++        }
++    }
++
++    for (const auto & [layer, residual] : logit_lens_residuals) {
++        if (residual == nullptr || residual->ne[0] != res->t_embd->ne[0]) {
++            res->t_logit_lens.clear();
++            return;
++        }
++
++        ggml_tensor * selected = residual;
++        if (selected->ne[1] != n_outputs) {
++            if (inp_out_ids == nullptr) {
++                res->t_logit_lens.clear();
++                return;
++            }
++            selected = ggml_get_rows(ctx0, selected, inp_out_ids);
++        }
++        if (selected->ne[1] != n_outputs) {
++            res->t_logit_lens.clear();
++            return;
++        }
++
++        ggml_tensor * layer_norm = build_norm(selected, output_norm, nullptr, norm_type, -1);
++        ggml_tensor * layer_logits = build_lora_mm(output, layer_norm, output_s);
++        if (logit_softcap != 0.0f) {
++            layer_logits = ggml_scale(ctx0, layer_logits, 1.0f / logit_softcap);
++            layer_logits = ggml_tanh(ctx0, layer_logits);
++            layer_logits = ggml_scale(ctx0, layer_logits, logit_softcap);
++        }
++        ggml_tensor * token_ids = ggml_top_k(ctx0, layer_logits, k_candidate_count);
++        ggml_tensor * logits_rows = ggml_reshape_2d(ctx0, layer_logits, 1, layer_logits->ne[0]);
++        ggml_tensor * token_logits = ggml_get_rows(ctx0, logits_rows, token_ids);
++        ggml_tensor * layer_probabilities = ggml_soft_max(ctx0, layer_logits);
++        ggml_tensor * probabilities_rows = ggml_reshape_2d(ctx0, layer_probabilities, 1, layer_probabilities->ne[0]);
++        ggml_tensor * token_probabilities = ggml_get_rows(ctx0, probabilities_rows, token_ids);
++
++        ggml_build_forward_expand(gf, token_ids);
++        ggml_build_forward_expand(gf, token_logits);
++        ggml_build_forward_expand(gf, token_probabilities);
++        ggml_build_forward_expand(gf, selected);
++        res->t_logit_lens.push_back({layer, token_ids, token_logits, token_probabilities, selected});
++    }
++}
++
+ 
+ 
+ ggml_tensor * llm_graph_context::build_cvec(
+--- a/src/llama-graph.h	2026-10-01 01:39:53.000000000 +0800
++++ b/src/llama-graph.h	2026-11-30 02:57:21.615257700 +0800
+@@ -770,6 +770,14 @@
+ 
+ class llm_graph_result;
+ 
++struct llm_logit_lens_tensor {
++    int32_t      layer;
++    ggml_tensor * token_ids;
++    ggml_tensor * logits;
++    ggml_tensor * probabilities;
++    ggml_tensor * residual;
++};
++
+ struct llm_graph_params {
+     llm_arch arch = LLM_ARCH_UNKNOWN;
+ 
+@@ -809,6 +817,8 @@
+ 
+     uint32_t n_outputs;
+ 
++    bool logit_lens_enabled = false;
++
+     llm_graph_cb cb;
+ 
+     llm_graph_result * res;
+@@ -879,6 +889,7 @@
+             cparams.embeddings_nextn        == other.cparams.embeddings_nextn        &&
+             cparams.embeddings_nextn_masked == other.cparams.embeddings_nextn_masked &&
+             cparams.causal_attn             == other.cparams.causal_attn             &&
++            logit_lens_enabled              == other.logit_lens_enabled              &&
+             arch  == other.arch  &&
+             gtype == other.gtype &&
+             cvec  == other.cvec  &&
+@@ -905,6 +916,8 @@
+     ggml_tensor * get_embd_pooled() const { return t_embd_pooled; }
+     ggml_tensor * get_h_nextn()     const { return t_h_nextn; }
+ 
++    const std::vector<llm_logit_lens_tensor> & get_logit_lens() const { return t_logit_lens; }
++
+     ggml_tensor * get_layer_inp(int il) const { return t_layer_inp[il]; }
+ 
+     ggml_cgraph  * get_gf()  const { return gf; }
+@@ -947,6 +960,8 @@
+     std::vector<ggml_tensor *> t_sampled_logits;
+     std::vector<ggml_tensor *> t_candidates;
+ 
++    std::vector<llm_logit_lens_tensor> t_logit_lens;
++
+     std::vector<llm_graph_input_ptr> inputs;
+     std::vector<llm_graph_fused_node> fused_nodes;
+ 
+@@ -1016,6 +1031,7 @@
+ 
+     const int64_t n_tokens;
+     const int64_t n_outputs;
++    const bool logit_lens_enabled;
+     const int32_t n_ctx_orig; // yarn
+ 
+     const enum llama_pooling_type pooling_type;
+@@ -1045,6 +1061,13 @@
+     virtual ~llm_graph_context() = default;
+ 
+     void cb(ggml_tensor * cur, const char * name, int il) const;
++    void capture_logit_lens_residual(ggml_tensor * cur, int il) const;
++    void build_logit_lens(ggml_tensor * output_norm, ggml_tensor * output, ggml_tensor * output_s);
++
++private:
++    mutable std::vector<std::pair<int32_t, ggml_tensor *>> logit_lens_residuals;
++
++public:
+ 
+     //
+     // common
+--- a/src/llama-model.cpp	2026-10-01 01:39:53.000000000 +0800
++++ b/src/llama-model.cpp	2026-11-30 02:45:48.535025200 +0800
+@@ -2884,6 +2884,8 @@
+ ggml_cgraph * llama_model::build_graph(const llm_graph_params & params) const {
+     std::unique_ptr<llm_graph_context> llm = build_arch_graph(params);
+ 
++    llm->build_logit_lens(output_norm, output, output_s);
++
+     // add on pooling layer
+     llm->build_pooling(cls, cls_b, cls_out, cls_out_b, cls_norm);
+ 
+--- a/src/models/nemotron-h.cpp	2026-10-01 01:39:53.000000000 +0800
++++ b/src/models/nemotron-h.cpp	2026-11-30 02:45:48.600315200 +0800
+@@ -228,6 +228,7 @@
+         // add residual
+         cur = ggml_add(ctx0, cur, inpSA);
+         cb(cur, "nemotron_h_block_out", il);
++        capture_logit_lens_residual(cur, il);
+ 
+         // input for next layer
+         inpL = cur;
+@@ -334,7 +335,7 @@
+     }
+ 
+     cur = build_cvec(cur, il);
+-    cb(cur, "l_out", il);
++    cb(cur, "ffn_out_cvec", il);
+ 
+     return cur;
+ }

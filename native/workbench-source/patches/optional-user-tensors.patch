@@ -1,5 +1,5 @@
---- a/src/llama-model-loader.cpp
-+++ b/src/llama-model-loader.cpp
+--- a/src/llama-model-loader.cpp	2026-10-01 01:39:53.000000000 +0800
++++ b/src/llama-model-loader.cpp	2026-11-29 11:46:29.355012000 +0800
 @@ -1295,6 +1295,9 @@
          }
          ggml_type type = GGML_TYPE_F32;

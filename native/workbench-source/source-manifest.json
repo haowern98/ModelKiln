@@ -7,8 +7,14 @@
     "archiveSha256": "acbc1be00cc17559164f635af6d69df4798b64c2f6504fc90da58cf4f3b80f3b",
     "archiveRoot": "llama.cpp-4f31296a907d73f3409f720429bcf31111615d77"
   },
-  "patches": ["patches/optional-user-tensors.patch"],
-  "abi": { "version": 1, "ggufTensorShape": "const int64_t * gguf_get_tensor_ne(ctx, tensor_id)" },
+  "patches": [
+    "patches/optional-user-tensors.patch",
+    "patches/logit-lens.patch"
+  ],
+  "abi": {
+    "version": 1,
+    "ggufTensorShape": "const int64_t * gguf_get_tensor_ne(ctx, tensor_id)"
+  },
   "sourceAccounting": {
     "modelQuant": "e855b00d0a228db0ec3623852afa58a718f55337",
     "ptssParent": "f22571f07f7524d15def380dfa683fac2b9bb14b",
@@ -16,5 +22,10 @@
     "recoveredLogitPatchSha256": "2635590613b5435b49585d35f90818fac04b734999bd85666b2f2d10a1672c3f",
     "logitAndJacobian": "Recorded source inputs only; graph extensions are not applied or qualified by the foundation build."
   },
-  "profile": { "backend": "cpu", "gpu": false, "rust": false, "productionCatalogApproved": false }
+  "profile": {
+    "backend": "cpu",
+    "gpu": false,
+    "rust": false,
+    "productionCatalogApproved": false
+  }
 }

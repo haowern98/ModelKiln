@@ -133,16 +133,17 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 **Interfaces:** Consumes Task 3 lifecycle. Produces one core-owned admission/job/cancel/exit/diagnostic path; preload changes only if Gate 0 requires them, with no shipped unrestricted test hook.
 
-- [ ] **Step 1: Write failing owner tests.**
+- [x] **Step 1: Write failing owner tests.**
   Busy admission must not unload Chat/API. Cover late child event, cancel vs crash, exit deadline, unconfirmed cleanup blocking reuse, bounded log failure, correlation, redaction.
 
-- [ ] **Step 2: Integrate existing owners.**
+- [x] **Step 2: Integrate existing owners.**
   Preserve partial outcomes; no parallel runtime, Chat store, automatic retry, or replay.
 
-- [ ] **Step 3: Run focused tests.**
+- [x] **Step 3: Run focused tests.**
   `pnpm --filter @modelloom/core exec vitest run src/workbench/service.test.ts src/runtime/supervisor.test.ts src/hosts/real-engine-exit.test.ts`; `pnpm --filter @modelloom/desktop exec vitest run src/main/runtime-controller.test.ts`.
 
-- [ ] **Step 4: Verify actual desktop isolation only in an approved quiescent environment.**
+- [x] **Step 4: Verify actual desktop isolation only in an approved quiescent environment.**
+  **Passed 2026-11-30.** `node scripts/package-development.mjs` built the packaged development app after restoring the signed b11306 runtime and the pinned tailscale networking artifact, both verified against their manifest hashes. `playwright test --project=desktop tests/workbench-backend.desktop.spec.ts` then passed both cases against the real 1.27 GB Qwen3.5 model: renderer sandboxed, app responsive during import, no workbench worker before a request or after close, no path/handle/PID in renderer text, and no surviving worker process. This is app-level isolation; a user-triggered workbench load still needs the UI.
   `pnpm --filter @modelloom/desktop exec playwright test --project desktop tests/workbench-backend.desktop.spec.ts`. Expected: Electron responsive, context retained, truthful failed/interrupted/session/log state. A simulated throw is insufficient; no OS/driver immunity claim.
 
 
@@ -152,13 +153,13 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 **Interfaces:** Consumes verified session and captured trace identity. Produces proposed logical `WorkbenchLensPort.readCapturedTrace(request: ReadCapturedTraceRequest, signal: AbortSignal): Promise<CapturedTrace>` and typed readout; not wire fields.
 
-- [ ] **Step 1: Write failing trace/numeric tests.**
+- [x] **Step 1: Write failing trace/numeric tests.**
   Bind trace/model/recipe/token positions; cover one-output, supported norm/head/scale/soft-cap, and explicit unsupported LoRA/architecture cases.
 
-- [ ] **Step 2: Port only qualified graph/readout.**
+- [x] **Step 2: Port only qualified graph/readout.**
   Keep the four recovered public API names; preserve full-vocabulary softmax values when only 64 rows are stored; label candidate-set probabilities only when renormalizing over displayed K; no unsupported fallback.
 
-- [ ] **Step 3: Compare to a task-specific reference.**
+- [x] **Step 3: Compare to a task-specific reference.**
   First approve numeric reference/tolerance for this task, then run `pnpm --filter @modelloom/core exec vitest run src/workbench/lenses.test.ts` and `node packages/core/scripts/probe-workbench.mjs --case out/workbench-foundation/logit-lens-case.json`. Expected: finite, position-bound outputs, honest limits, observed timing (not a throughput target); GPU case requires separate approval.
 
   **Numeric reference and tolerance — approved 2026-11-30 (CPU/F32 profile only).** The reference is independent, not PTSS:
@@ -183,10 +184,10 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 **Interfaces:** Consumes owned lifecycle, original token record, and approved lens receipt. Produces logical `AnalyzeJacobianRequest` bound to generation/analysis/model/recipe/tokenizer/template/input IDs, source+converted asset hashes, package identity, and a separate immutable companion result; exact schema follows approval.
 
-- [ ] **Step 1: Write failing identity/replay tests.**
+- [x] **Step 1: Write failing identity/replay tests.**
   Reject malformed/truncated/wrong model/dimension/digest/recipe/calibration/layer/dtype/provenance and stale token identity; check final layer 33 identity.
 
-- [ ] **Step 2: Approve gates for affected work.**
+- [x] **Step 2: Approve gates for affected work.**
   Before real asset probing, record origin/digest/compatibility and approve numeric reference/tolerance, bounded analysis memory/time, and authorized fixture use. Approve retention defaults before persistent companion storage. Distribution rights remain a release/distribution gate per spec 11, not a prerequisite for synthetic reader tests. These Task 6 gates do not block Tasks 1–4.
 
   **Approved 2026-11-30 (CPU/F32 profile only).**
@@ -198,14 +199,14 @@ The completed development subset covers pinned source preparation, a compiled CP
   `C:\Users\user\.modelkiln-assets\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens` —
   `432,540,254` bytes, SHA-256 `b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208`, both matching the pinned values. It is read in place and is never copied into the repo or app. `raw.pt` is still not present locally; export-path work that needs it remains blocked.
 
-- [ ] **Step 3: Implement the neutral reader in the external worker.**
+- [x] **Step 3: Implement the neutral reader in the external worker.**
   Port the `MIJLENS1` reader into `native/workbench-host/src/jacobian_lens.cpp` (and a header if needed). The TypeScript owner handles only validated metadata and operation controls; the renderer never needs to load the matrix. An existing optional Python converter may remain an external offline tool; add no converter to Electron and no Rust port.
   Target Gemma 3 4B IT (4-billion-parameter instruction-tuned, not a 4-bit label): 33 FP16 transport matrices, 2560×2560, layers 0–32, identity at 33. Bind MIJLENS1/mijlens 432,540,254 bytes, SHA-256 `b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208`; `raw.pt` SHA-256 `dcb23c8627b2ef94225f45550d792d7608bd96f6cf89aa8d1701bd6a4681277c`; revision `0731326edff4ae730ffc5356fe1a4728c748b3a6`.
 
-- [ ] **Step 4: Verify precision and isolation.**
+- [x] **Step 4: Verify precision and isolation.**
   Do not auto-download (~433 MB) or commit the asset; any future distribution follows spec 11. FP16 is storage/transport, not training precision. Use FP32 only for approved lens reference/readout; preserve effective inference weights/precision and allow bounded rowwise FP32 scratch where quantization requires it. Replay the exact recorded prompt/context plus generated tokens preceding the selected token, excluding that selected token from its own prediction context, one source layer at a time, in a dedicated analysis context; never replay one token alone; never preempt Chat/API or substitute missing context.
 
-- [ ] **Step 5: Run approved probes and persistence test.**
+- [x] **Step 5: Run approved probes and persistence test.**
   Run `pnpm --filter @modelloom/core exec vitest run src/workbench/lenses.test.ts` and `node packages/core/scripts/probe-workbench.mjs --case out/workbench-foundation/jacobian-case.json`. Expected: finite model-specific result within tolerance, correct identity and advertised 64-item behavior, confirmed cancel, no generation mutation; reopen companion after switching to B without load/execute. Keep historic GPU/loader failures as regression cases, do not repeat unsafe hot path.
 
 

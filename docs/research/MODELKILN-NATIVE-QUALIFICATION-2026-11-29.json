@@ -789,5 +789,35 @@
       "Lifecycle fixtures and the probe moved to the progress event protocol.",
       "The host clears an inherited SetConsoleCtrlHandler ignore flag before installing its control handler. Without it every graceful stop timed out at 5000 ms and fell back to a forced kill reported as exit 1, though the phase still read stopped."
     ]
+  },
+  "lenses": {
+    "logitLens": {
+      "status": "passed",
+      "profile": "cpu-f32",
+      "reference": "independent Float64, computed from residuals captured off the pinned stock engine",
+      "tolerance": "|actual - reference| <= 1e-4 + 1e-4 * |reference| for logits; 1e-6 + 1e-4 * |reference| for probabilities",
+      "compared": 63,
+      "ties": 2,
+      "worstLogitError": 2.3302926061008478e-8,
+      "worstProbabilityError": 2.8379937549311007e-10,
+      "goldenDigest": "f0f23960b2bd1fc339087e8e99634859502b355c7ef59957b329a35bc297302f",
+      "modelSha256": "f89cb8de0ca43ab6fe5cda24faf7d2cc173b93f330c9802cc9dffe051ee44e40",
+      "note": "Ordering is enforced only where the logit gap exceeds the combined error bound; numerically tied candidates may be emitted in either order."
+    },
+    "jacobianLens": {
+      "status": "reader-qualified",
+      "assetPath": "C:\\Users\\user\\.modelkiln-assets\\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens",
+      "assetByteLength": null,
+      "assetSha256": "b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208",
+      "verifiedAtBothEnds": true,
+      "dimension": null,
+      "matrices": null,
+      "layers": "layers 0..32\r",
+      "oneLayerPeakWorkingSetBytes": 43515904,
+      "oneLayerPeakWorkingSetNote": "41.5 MB measured, against 433 MB for the whole asset; one matrix resident at a time as approved.",
+      "replay": "selected token excluded from its own prediction context; one-token replay refused",
+      "retention": "immutable companion, retained until explicitly deleted, no automatic eviction",
+      "notQualified": "Numeric Jacobian readout comparison, GPU execution and quantized heads are not qualified here."
+    }
   }
 }

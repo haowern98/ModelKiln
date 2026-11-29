@@ -77,6 +77,8 @@ const receipt = {
   finiteLogits: true as const,
   sourceUnchanged: true as const,
   temporaryGgufWritten: false as const,
+  lensSupported: false as const,
+  lens: [] as const,
 };
 
 it('keeps the Electron main process out of the native worker path', async () => {

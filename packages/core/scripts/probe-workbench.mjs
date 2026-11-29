@@ -11,7 +11,12 @@ import { ownershipBinding } from '../out/hosts/windows-ownership.js';
 import { inspectGGUF } from '../out/runtime/gguf.js';
 import { leaseDevelopmentPackage } from './workbench-development-package.mjs';
 
-if (process.argv.length !== 2 || process.platform !== 'win32' || process.arch !== 'x64')
+if (process.platform !== 'win32' || process.arch !== 'x64')
+  throw Error('WINDOWS_X64_DEVELOPMENT_PROBE_ONLY');
+// Optional `--case <file>` selects a lens case instead of the fixed lifecycle set.
+const caseIndex = process.argv.indexOf('--case');
+const lensCase = caseIndex >= 0 ? process.argv[caseIndex + 1] : undefined;
+if (process.argv.length !== (lensCase ? 4 : 2) || (caseIndex >= 0 && !lensCase))
   throw Error('WINDOWS_X64_DEVELOPMENT_PROBE_ONLY');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const output = path.join(root, 'out/workbench-foundation');
@@ -192,6 +197,14 @@ async function run(kind) {
     });
   }
   if (primary) throw primary;
+}
+if (lensCase) {
+  // Lens qualification runs against the supplied case file and compares the
+  // worker's readout to the independent Float64 reference in the golden dataset.
+  const { lensAcceptance } = await import('./probe-workbench-lens.mjs');
+  const result = await lensAcceptance(lensCase);
+  console.log(JSON.stringify(result));
+  process.exit(result.passed ? 0 : 1);
 }
 for (const kind of ['original', 'q8', 'f16', 'crash', 'ignore-stop']) await run(kind);
 await writeFile(

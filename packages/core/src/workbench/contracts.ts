@@ -5,8 +5,16 @@ import { MAX_CONTROL_BYTES } from '../runtime/contracts.js';
 /** Development CPU profile only; decoding data is not authority to launch a package. */
 export const WORKBENCH_PROFILE = 'cpu-foundation-v1';
 export const WORKBENCH_UPSTREAM = '4f31296a907d73f3409f720429bcf31111615d77';
-export const WORKBENCH_LIMITS = Object.freeze({ controlBytes: MAX_CONTROL_BYTES, tensors: 64 });
-export type TargetType = 'F32' | 'F16' | 'Q8_0';
+/** `tensors` bounds a receipt, not a model. The 1 MiB control cap is the real
+ *  ceiling on a recipe, at roughly 8,000 assignments. */
+export const WORKBENCH_LIMITS = Object.freeze({ controlBytes: MAX_CONTROL_BYTES, tensors: 4096 });
+/** Types a request or receipt may name. `F32` is included because unchanged
+ *  tensors report it; it is not a conversion *target* in the worker, which
+ *  rejects F32 as a recipe assignment. */
+export const TARGET_TYPES = Object.freeze([
+  'F32', 'BF16', 'F16', 'Q8_0', 'Q6_K', 'Q5_K', 'Q5_1', 'Q5_0', 'Q4_K', 'Q4_1', 'Q4_0', 'Q3_K', 'Q2_K',
+] as const);
+export type TargetType = (typeof TARGET_TYPES)[number];
 export type ArtifactMode = 'ORIGINAL' | 'EXPORTED' | 'IN_MEMORY_RECIPE';
 export interface TensorAssignment {
   readonly name: string;
@@ -78,8 +86,8 @@ function name(value: unknown): string {
   return value;
 }
 function quant(value: unknown): TargetType {
-  if (value !== 'F32' && value !== 'F16' && value !== 'Q8_0') fail();
-  return value;
+  if (typeof value !== 'string' || !(TARGET_TYPES as readonly string[]).includes(value)) fail();
+  return value as TargetType;
 }
 function assignments(input: unknown): readonly TensorAssignment[] {
   if (!Array.isArray(input) || !input.length || input.length > WORKBENCH_LIMITS.tensors) fail();

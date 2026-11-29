@@ -61,12 +61,12 @@ modelkiln::Request parse(const std::filesystem::path & file) {
         keys(recipe, {"sha256", "assignments"});
         result.recipe_sha256 = text(recipe["sha256"], std::regex("[a-f0-9]{64}"));
         const auto & targets = recipe["assignments"];
-        if (!targets.is_array() || targets.empty() || targets.size() > 64) invalid();
+        if (!targets.is_array() || targets.empty() || targets.size() > 4096) invalid();
         std::set<std::string> seen;
         for (const auto & target : targets) {
             keys(target, {"name", "type"});
             auto name = text(target["name"], std::regex("[A-Za-z0-9_.-]{1,128}"));
-            auto type = text(target["type"], std::regex("F32|F16|Q8_0"));
+            auto type = text(target["type"], std::regex("F32|BF16|F16|Q8_0|Q6_K|Q5_K|Q5_1|Q5_0|Q4_K|Q4_1|Q4_0|Q3_K|Q2_K"));
             if (!seen.insert(name).second) invalid();
             result.targets.push_back({name, type});
         }

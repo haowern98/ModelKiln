@@ -50,16 +50,19 @@ float half_to_float(uint16_t half) {
         if (mantissa == 0) {
             bits = sign;
         } else {
-            // Subnormal binary16 value: normalize. Each left shift halves the
-            // value, so the float32 exponent decreases as the shift count grows.
-            uint32_t shift = 0;
-            while ((mantissa & 0x400u) == 0) {
-                mantissa <<= 1;
-                ++shift;
-            }
-            mantissa &= 0x3ffu;
-            const uint32_t float_exponent = 127u - 15u - shift;
-            bits = sign | (float_exponent << 23) | (mantissa << 13);
+            // Subnormal binary16: value = mantissa * 2^-24.
+            //
+            // Converting by shifting until the implicit bit appears and then
+            // subtracting the shift from the unbiased exponent is off by one:
+            // the mantissa must be shifted one more place to land in float32's
+            // normal form, because float32 keeps an implicit leading 1 in a
+            // 23-bit field while binary16's subnormal field is 10 bits. Compute
+            // the value directly instead, which has no edge case.
+            const float value = static_cast<float>(mantissa) * 5.9604644775390625e-8f; // 2^-24
+            float signed_value = sign ? -value : value;
+            float result;
+            std::memcpy(&result, &signed_value, sizeof(result));
+            return result;
         }
     } else if (exponent == 0x1fu) {
         bits = sign | 0x7f800000u | (mantissa << 13);

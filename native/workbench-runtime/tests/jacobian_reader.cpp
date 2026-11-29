@@ -8,6 +8,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -183,6 +184,34 @@ void rejects_missing_layer_read() {
     std::remove(temp_path("missing").c_str());
 }
 
+void reads_subnormal_and_normal_half_values() {
+    // A binary16 subnormal is worth exactly mantissa * 2^-24. The earlier
+    // conversion shifted one place too few and returned half the value, which
+    // a real asset exposed at column 76 of layer 0.
+    Asset asset = build(4, {0});
+    asset.path = temp_path("half");
+    // Overwrite the first 4 payload values with known encodings, little-endian.
+    // The JSON length lives at bytes 12..15; the payload starts right after it.
+    const uint32_t json_length = static_cast<uint32_t>(asset.bytes[12]) |
+                                 (static_cast<uint32_t>(asset.bytes[13]) << 8) |
+                                 (static_cast<uint32_t>(asset.bytes[14]) << 16) |
+                                 (static_cast<uint32_t>(asset.bytes[15]) << 24);
+    const size_t payload = 16ull + json_length;
+    const uint16_t encoded[4] = {0x838b, 0x0001, 0x3c00, 0xbc00}; // -5.406e-5, subnormal min, 1.0, -1.0
+    for (int i = 0; i < 4; ++i) {
+        asset.bytes[payload + i * 2] = static_cast<unsigned char>(encoded[i] & 0xff);
+        asset.bytes[payload + i * 2 + 1] = static_cast<unsigned char>(encoded[i] >> 8);
+    }
+    save(asset);
+    const auto opened = jacobian::JacobianAsset::open(temp_path("half"));
+    const auto values = opened.read_layer(0);
+    expect(std::abs(values[0] - (-907.0f * 5.9604644775390625e-8f)) < 1e-12f, "subnormal -5.406e-5 exact");
+    expect(std::abs(values[1] - 5.9604644775390625e-8f) < 1e-14f, "subnormal minimum exact");
+    expect(values[2] == 1.0f, "1.0 exact");
+    expect(values[3] == -1.0f, "-1.0 exact");
+    std::remove(temp_path("half").c_str());
+}
+
 void rejects_missing_file() {
     expect_throws([] { jacobian::JacobianAsset::open("does-not-exist.mijlens"); }, "missing file");
 }
@@ -196,6 +225,7 @@ int main() {
     rejects_oversized_dimension();
     accepts_well_formed_and_reads_one_layer();
     rejects_missing_layer_read();
+    reads_subnormal_and_normal_half_values();
     rejects_missing_file();
     if (failures) {
         std::cerr << failures << " failure(s)\n";

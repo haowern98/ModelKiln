@@ -119,6 +119,13 @@ target_include_directories(workbench_jacobian_reader PRIVATE
     "${WORKBENCH_LLAMA_SOURCE}/vendor"
 )
 
+# Applies one asset layer to a residual: result = J . r. One matrix resident.
+add_executable(workbench_jacobian_apply tests/jacobian_apply.cpp src/jacobian_lens.cpp)
+target_include_directories(workbench_jacobian_apply PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${WORKBENCH_LLAMA_SOURCE}/vendor"
+)
+
 # Reads the real external asset only when a path is supplied; never bundled.
 add_executable(workbench_jacobian_real tests/jacobian_real_asset.cpp src/jacobian_lens.cpp)
 target_include_directories(workbench_jacobian_real PRIVATE

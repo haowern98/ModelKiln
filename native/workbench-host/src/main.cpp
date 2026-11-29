@@ -78,7 +78,13 @@ modelkiln::Request parse(const std::filesystem::path & file) {
 int wmain(int argc, wchar_t ** argv) {
     std::string operation;
     try {
-        if (argc != 3 || std::wstring(argv[1]) != L"--request" || !SetConsoleCtrlHandler(control, TRUE)) invalid();
+        if (argc != 3 || std::wstring(argv[1]) != L"--request") invalid();
+        // An ancestor that called SetConsoleCtrlHandler(NULL, TRUE) makes every
+        // descendant ignore Ctrl+C, and that flag survives CREATE_NEW_CONSOLE.
+        // Clear the inherited state before installing our own handler, or the
+        // owning private console's stop request is delivered to nobody.
+        SetConsoleCtrlHandler(nullptr, FALSE);
+        if (!SetConsoleCtrlHandler(control, TRUE)) invalid();
         const auto descriptor = std::filesystem::path(argv[2]);
         if (!descriptor.is_absolute()) invalid();
         const auto request = parse(descriptor);

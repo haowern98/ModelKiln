@@ -120,7 +120,7 @@ async function run(kind) {
       },
       log: (_source, message) => {
         logs.push(message);
-        if (kind === 'ignore-stop' && message.includes('workbench.stage') && !stop)
+        if (kind === 'ignore-stop' && message.includes('workbench.progress') && !stop)
           stop = supervisor.stop();
       },
     });

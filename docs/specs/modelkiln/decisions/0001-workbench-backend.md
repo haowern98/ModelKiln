@@ -63,10 +63,12 @@ Both guards are proven to reject bad input, not merely to pass: the test suite f
 
 Measured on `Qwen3.5-2B-Q4_K_M.gguf`, warm cache:
 
-- Hashing ~0.75 s. The file is hashed concurrently in chunks; because SHA-256 cannot be parallelised across a file, chunk digests are combined. The digest is therefore deterministic but differs from a straight whole-file SHA-256, so any externally recorded model hash will not match.
+- Hashing ~2.3 s. A standard, sequential whole-file SHA-256, chosen because source identity is compared against the hash the core derives from the same file. Any other construction — chunked, salted, per-thread — produces a different digest and causes valid models to be rejected as `SOURCE_CHANGED`. SHA-256 cannot be parallelised across a file, so the ~1.5 s that concurrent chunking saved is not recoverable without breaking compatibility.
 - Loading ~5.4 s for 320 tensors. llama.cpp invokes the upload callback from its own serial loop, so this cannot be parallelised without forking the engine.
 - Decoding ~0.2 s, deferred to `PreparedModel::decode()` so opening a model stays responsive.
 - Progress is reported per percent while hashing and per tensor while loading, so a caller can render determinate progress.
+
+Graceful stop measures ~30–180 ms end to end. It depends on the host's console control handler being reachable: Windows makes a process ignore Ctrl+C if any ancestor called `SetConsoleCtrlHandler(NULL, TRUE)`, and that inherited flag survives `CREATE_NEW_CONSOLE`. The host clears the inherited state before installing its own handler. Without that step the owning private console's stop request reaches nobody and every stop silently degrades to the 5,000 ms forced kill — which still reports a stopped phase, so only the exit code distinguishes the two. The probe now asserts exit 0 for the graceful cases and permits exit 1 only for the fixture that deliberately swallows Ctrl+C.
 
 The build disables CUDA, Vulkan, RPC, backend discovery and OpenMP. The proof neither touches mining nor uses existing real models or GPU sessions. Tests distinguish ordinary native failure, expected stop/cancellation, forced cleanup, stale output and uncertain ownership. A headless core test does not prove that the actual Electron application has passed desktop crash acceptance.
 

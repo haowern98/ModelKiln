@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-28",
+  "version": 2,
+  "tool": "built-in image_gen",
+  "purpose": "UI design mockups, not implemented UI or measured pixel specifications. Data, counts, hardware metrics, and generated labels are illustrative.",
+  "changes": [
+    "Dedicated Model Editor and Benchmarks rail entries",
+    "Shared context header and aligned side-tab header",
+    "No share button",
+    "Interpretability tools in new-tab launcher",
+    "Benchmark catalog layout"
+  ],
+  "assets": [
+    {
+      "name": "01-model-library",
+      "title": "Model library",
+      "section": "Models",
+      "file": "01-model-library.png"
+    },
+    {
+      "name": "02-inspect-quantize",
+      "title": "Inspect & Quantize",
+      "section": "Model Editor",
+      "file": "02-inspect-quantize.png"
+    },
+    {
+      "name": "03-recipes",
+      "title": "Recipes",
+      "section": "Model Editor",
+      "file": "03-recipes.png"
+    },
+    {
+      "name": "04-benchmark-library",
+      "title": "Benchmark library",
+      "section": "Benchmarks",
+      "file": "04-benchmark-library.png"
+    },
+    {
+      "name": "05-evaluation-results",
+      "title": "Evaluation results",
+      "section": "Benchmarks",
+      "file": "05-evaluation-results.png"
+    },
+    {
+      "name": "06-chat-logit-lens",
+      "title": "Explain quantization",
+      "section": "Chat",
+      "file": "06-chat-logit-lens.png"
+    },
+    {
+      "name": "07-cluster-profiling",
+      "title": "Cluster overview",
+      "section": "Cluster",
+      "file": "07-cluster-profiling.png"
+    },
+    {
+      "name": "08-api",
+      "title": "Local API",
+      "section": "API",
+      "file": "08-api.png"
+    },
+    {
+      "name": "09-settings",
+      "title": "Workbench settings",
+      "section": "Settings",
+      "file": "09-settings.png"
+    },
+    {
+      "name": "10-new-side-tab",
+      "title": "Inspect & Quantize",
+      "section": "Model Editor",
+      "file": "10-new-side-tab.png"
+    }
+  ]
+}

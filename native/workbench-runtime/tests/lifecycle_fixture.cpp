@@ -41,9 +41,11 @@ Json read_request(const std::filesystem::path & path) {
 void emit_loading(const std::string & operation_id) {
     std::cout << "WORKBENCH "
               << Json{{"schemaVersion", 1},
-                      {"event", "stage"},
+                      {"event", "progress"},
                       {"operationId", operation_id},
-                      {"stage", "loading"}}
+                      {"stage", "loading"},
+                      {"done", 0},
+                      {"total", 1}}
                      .dump()
               << std::endl;
 }

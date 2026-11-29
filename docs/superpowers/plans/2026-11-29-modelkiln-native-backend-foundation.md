@@ -189,9 +189,9 @@ The completed development subset covers pinned source preparation, a compiled CP
 - [ ] **Step 2: Approve gates for affected work.**
   Before real asset probing, record origin/digest/compatibility and approve numeric reference/tolerance, bounded analysis memory/time, and authorized fixture use. Approve retention defaults before persistent companion storage. Distribution rights remain a release/distribution gate per spec 11, not a prerequisite for synthetic reader tests. These Task 6 gates do not block Tasks 1–4.
 
-  **Asset availability — checked 2026-11-30, real-asset qualification is blocked.** No verified local copy of either asset (`…mijlens`, `raw.pt`) exists on this machine; the project folders, model caches, Downloads and Documents were searched. The earlier audit located the converted asset only on PTSS, the other PC:
-  `C:\p2-jlens-regression\artifacts\jlens\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens`.
-  The recovered source and recorded hashes are present here, but not the bytes. Synthetic-reader tests can proceed; real-asset tests require transferring the existing PTSS asset outside the repo and verifying it against the pinned hash `b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208` before any probing.
+  **Asset availability — resolved 2026-11-30.** The converted asset was transferred from PTSS over the dedicated ModelLoom SSH configuration and verified at both ends. It now exists locally, outside the repository, at
+  `C:\Users\user\.modelkiln-assets\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens` —
+  `432,540,254` bytes, SHA-256 `b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208`, both matching the pinned values. It is read in place and is never copied into the repo or app. `raw.pt` is still not present locally; export-path work that needs it remains blocked.
 
 - [ ] **Step 3: Implement the neutral reader in the external worker.**
   Port the `MIJLENS1` reader into `native/workbench-host/src/jacobian_lens.cpp` (and a header if needed). The TypeScript owner handles only validated metadata and operation controls; the renderer never needs to load the matrix. An existing optional Python converter may remain an external offline tool; add no converter to Electron and no Rust port.

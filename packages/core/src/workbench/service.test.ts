@@ -38,6 +38,8 @@ const receipt = (tensors: TensorReceipt[]): PreparedReceipt => ({
   finiteLogits: true,
   sourceUnchanged: true,
   temporaryGgufWritten: false,
+  lensSupported: false,
+  lens: [],
 });
 
 /** A controllable fake for the owned instance the adapter would hand back. */

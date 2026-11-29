@@ -44,9 +44,19 @@ modelkiln::Request parse(const std::filesystem::path & file) {
     std::ifstream input(file, std::ios::binary);
     if (!input) invalid();
     auto value = Json::parse(input);
-    keys(value, {"schemaVersion", "operationId", "mode", "modelPath", "sourceSha256", "recipe"});
+    std::initializer_list<const char *> required = {"schemaVersion", "operationId", "mode", "modelPath", "sourceSha256", "recipe"};
+    // `logitLens` is optional so existing descriptors stay valid; when present it must be a bool.
+    if (!value.is_object()) invalid();
+    const bool lens = value.contains("logitLens");
+    if (lens) {
+        if (value.size() != 7 || !value["logitLens"].is_boolean()) invalid();
+        keys(value, {"schemaVersion", "operationId", "mode", "modelPath", "sourceSha256", "recipe", "logitLens"});
+    } else {
+        keys(value, required);
+    }
     if (!value["schemaVersion"].is_number_integer() || value["schemaVersion"] != 1) invalid();
     modelkiln::Request result;
+    result.logit_lens = lens && value["logitLens"].get<bool>();
     result.operation_id = text(value["operationId"], std::regex("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}"));
     if (result.operation_id == "constructor" || result.operation_id == "prototype" || result.operation_id == "__proto__") invalid();
     const auto path = text(value["modelPath"], std::regex("[A-Za-z]:[\\\\/][^\\x00-\\x1f]*\\.[gG][gG][uU][fF]"));
@@ -109,12 +119,23 @@ int wmain(int argc, wchar_t ** argv) {
         for (const auto & row : prepared.receipt().tensors) tensors.push_back({
             {"name", row.name}, {"sourceType", row.source_type}, {"requestedType", row.requested_type},
             {"effectiveType", row.effective_type}, {"verified", row.verified}});
+        // Lens readouts are emitted only when requested; an empty list is a truthful
+        // "not supported here" answer, never a fabricated success.
+        auto lens = Json::array();
+        if (request.logit_lens) {
+            for (const auto & layer : prepared.receipt().lens) {
+                lens.push_back({{"layer", layer.layer},
+                    {"tokenIds", layer.token_ids}, {"logits", layer.logits},
+                    {"probabilities", layer.probabilities}});
+            }
+        }
         emit({{"schemaVersion", 1}, {"event", "prepared"}, {"operationId", operation},
             {"mode", request.recipe_mode ? "IN_MEMORY_RECIPE" : "ORIGINAL"}, {"sourceSha256", request.source_sha256},
             {"recipeSha256", request.recipe_mode ? Json(request.recipe_sha256) : Json(nullptr)},
             {"backend", {{"abi", 1}, {"profile", "cpu-foundation-v1"}, {"upstreamCommit", "4f31296a907d73f3409f720429bcf31111615d77"}}},
             {"tensors", tensors}, {"convertedTensors", prepared.receipt().converted},
             {"decodedTokens", logits.empty() ? 0 : 2}, {"finiteLogits", finite},
+            {"lensSupported", prepared.receipt().lens_supported}, {"lens", lens},
             {"sourceUnchanged", true}, {"temporaryGgufWritten", false}});
         // Retain the model/context until the owning private console requests stop.
         while (!cancelled()) Sleep(25);

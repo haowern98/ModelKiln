@@ -90,6 +90,17 @@ target_sources(workbench_abi_contract PRIVATE src/workbench_runtime.cpp)
 target_compile_definitions(workbench_abi_contract PRIVATE MODELKILN_TESTING)
 target_link_libraries(workbench_abi_contract PRIVATE llama ggml ggml-base bcrypt)
 
+# Test-only lens residual capture. Compiled with MODELKILN_TESTING so residuals
+# are exposed; never packaged into the development package or the application.
+add_executable(workbench_lens_capture tests/lens_capture.cpp)
+target_include_directories(workbench_lens_capture PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${WORKBENCH_LLAMA_SOURCE}/vendor"
+)
+target_sources(workbench_lens_capture PRIVATE src/workbench_runtime.cpp)
+target_compile_definitions(workbench_lens_capture PRIVATE MODELKILN_TESTING)
+target_link_libraries(workbench_lens_capture PRIVATE llama ggml ggml-base bcrypt)
+
 add_executable(workbench_lifecycle_fixture
     tests/lifecycle_fixture.cpp
 )
@@ -97,10 +108,32 @@ target_include_directories(workbench_lifecycle_fixture PRIVATE
     "${WORKBENCH_LLAMA_SOURCE}/vendor"
 )
 
+# MIJLENS1 reader contract. Synthetic assets only; the real 433 MB asset is
+# checked by the probe, never committed or copied into the build output.
+add_executable(workbench_jacobian_reader
+    tests/jacobian_reader.cpp
+    src/jacobian_lens.cpp
+)
+target_include_directories(workbench_jacobian_reader PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${WORKBENCH_LLAMA_SOURCE}/vendor"
+)
+
+# Reads the real external asset only when a path is supplied; never bundled.
+add_executable(workbench_jacobian_real tests/jacobian_real_asset.cpp src/jacobian_lens.cpp)
+target_include_directories(workbench_jacobian_real PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${WORKBENCH_LLAMA_SOURCE}/vendor"
+)
+
 enable_testing()
 add_test(
     NAME workbench_abi_contract
     COMMAND workbench_abi_contract "${CMAKE_BINARY_DIR}/fixtures"
+)
+add_test(
+    NAME workbench_jacobian_reader
+    COMMAND workbench_jacobian_reader
 )
 set_tests_properties(workbench_abi_contract PROPERTIES TIMEOUT 30)
 

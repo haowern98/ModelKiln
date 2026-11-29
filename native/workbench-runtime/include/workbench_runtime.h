@@ -15,6 +15,8 @@ struct Request {
     std::string recipe_sha256;
     std::vector<Target> targets;
     uint32_t context_tokens = 128;
+    /** Capture per-layer Logit Lens readouts during decode. */
+    bool logit_lens = false;
 #ifdef MODELKILN_TESTING
     /** Test-only: corrupt one uploaded byte so the readback guard must reject it.
      *  Compiled out of production builds. */
@@ -25,10 +27,25 @@ struct TensorReceipt {
     std::string name, source_type, requested_type, effective_type;
     bool verified = false;
 };
+/** One Logit Lens readout: the top candidates for a single layer's residual. */
+struct LensLayer {
+    int32_t layer = 0;
+    std::vector<int32_t> token_ids;
+    std::vector<float> logits;
+    std::vector<float> probabilities;
+#ifdef MODELKILN_TESTING
+    /** Test-only pre-norm residual, so an independent reference can recompute it. */
+    std::vector<float> residual;
+#endif
+};
 struct Receipt {
     std::vector<TensorReceipt> tensors;
     size_t converted = 0;
     std::vector<float> logits;
+    /** Empty unless lens capture was requested and the graph supported it. */
+    std::vector<LensLayer> lens;
+    /** True only when the engine reported the lens path as supported. */
+    bool lens_supported = false;
 };
 using Cancelled = std::function<bool()>;
 /** stage, completed units, total units. total == 0 means the stage has no

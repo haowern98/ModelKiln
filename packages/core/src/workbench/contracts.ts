@@ -55,6 +55,16 @@ export interface PreparedReceipt {
   readonly finiteLogits: true;
   readonly sourceUnchanged: true;
   readonly temporaryGgufWritten: false;
+  /** True only when the engine reported the Logit Lens graph path as supported. */
+  readonly lensSupported: boolean;
+  readonly lens: readonly LensReceiptLayer[];
+}
+/** Raw lens row from the worker; the typed lens port validates it further. */
+export interface LensReceiptLayer {
+  readonly layer: number;
+  readonly tokenIds: readonly number[];
+  readonly logits: readonly number[];
+  readonly probabilities: readonly number[];
 }
 function fail(): never {
   throw new Error('INVALID_WORKBENCH_CONTROL');
@@ -174,6 +184,8 @@ export function decodePreparedReceipt(
       'convertedTensors',
       'decodedTokens',
       'finiteLogits',
+      'lensSupported',
+      'lens',
       'sourceUnchanged',
       'temporaryGgufWritten',
     ]);
@@ -187,9 +199,24 @@ export function decodePreparedReceipt(
       v.decodedTokens !== 2 ||
       v.finiteLogits !== true ||
       v.sourceUnchanged !== true ||
-      v.temporaryGgufWritten !== false
+      v.temporaryGgufWritten !== false ||
+      typeof v.lensSupported !== 'boolean' ||
+      !Array.isArray(v.lens) ||
+      // A lens row is only meaningful when the engine says the path is supported.
+      (v.lens.length > 0 && v.lensSupported !== true)
     )
       fail();
+    // Lens rows are opaque payloads; the typed lens port validates their shape.
+    for (const row of v.lens) {
+      const layer = object(row, ['layer', 'tokenIds', 'logits', 'probabilities']);
+      if (
+        !Number.isInteger(layer.layer) ||
+        !Array.isArray(layer.tokenIds) ||
+        !Array.isArray(layer.logits) ||
+        !Array.isArray(layer.probabilities)
+      )
+        fail();
+    }
     const b = object(v.backend, ['abi', 'profile', 'upstreamCommit']);
     if (b.abi !== 1 || b.profile !== WORKBENCH_PROFILE || b.upstreamCommit !== WORKBENCH_UPSTREAM)
       fail();
@@ -251,6 +278,17 @@ export function decodePreparedReceipt(
       finiteLogits: true,
       sourceUnchanged: true,
       temporaryGgufWritten: false,
+      lensSupported: v.lensSupported === true,
+      lens: Object.freeze(
+        (v.lens as readonly Record<string, unknown>[]).map((row) =>
+          Object.freeze({
+            layer: Number(row.layer),
+            tokenIds: Object.freeze([...(row.tokenIds as number[])]),
+            logits: Object.freeze([...(row.logits as number[])]),
+            probabilities: Object.freeze([...(row.probabilities as number[])]),
+          }),
+        ),
+      ),
     });
   } catch {
     throw new Error('INVALID_WORKBENCH_RECEIPT');

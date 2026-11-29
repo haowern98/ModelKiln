@@ -42,6 +42,8 @@ const receipt = () => ({
   finiteLogits: true,
   sourceUnchanged: true,
   temporaryGgufWritten: false,
+  lensSupported: false,
+  lens: [],
 });
 
 describe('workbench preparation contracts', () => {

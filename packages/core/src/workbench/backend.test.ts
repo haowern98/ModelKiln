@@ -45,6 +45,8 @@ const result = {
   finiteLogits: true,
   sourceUnchanged: true,
   temporaryGgufWritten: false,
+  lensSupported: false,
+  lens: [],
 };
 function fixture(
   output = `ENGINE 123\nWORKBENCH ${JSON.stringify(result)}\n`,

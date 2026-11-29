@@ -200,6 +200,7 @@ struct PreparedModel::Impl {
     Metadata metadata{nullptr, gguf_free};
     Receipt result;
     uint32_t context_tokens = 128;
+    bool logit_lens = false;
     bool decoded = false;
 };
 PreparedModel::PreparedModel(std::unique_ptr<Impl> value) : impl(std::move(value)) {}
@@ -400,6 +401,7 @@ PreparedModel prepare(const Request & request, const Cancelled & cancelled, cons
     if (!result->model || loader.seen.size() != loader.tensors.size()) throw std::runtime_error("LOAD_FAILED");
     result->metadata = std::move(effective);
     result->context_tokens = request.context_tokens;
+    result->logit_lens = request.logit_lens;
     // The source was hashed once at entry; the caller seals the file, so a second
     // full pass over a multi-gigabyte model only costs seconds without adding safety.
     // Decoding is deferred to decode() so opening stays responsive.
@@ -419,12 +421,33 @@ void PreparedModel::decode() {
     }
     const auto vocab = llama_vocab_n_tokens(llama_model_get_vocab(result->model.get()));
     if (vocab < 2) throw std::runtime_error("DECODE_FAILED");
+    if (result->logit_lens) llama_set_logit_lens_enabled(result->context.get(), true);
     llama_token ids[] = {1, vocab > 68 ? 68 : vocab - 1};
     if (llama_decode(result->context.get(), llama_batch_get_one(ids, 2)) != 0) throw std::runtime_error("DECODE_FAILED");
     auto logits = llama_get_logits_ith(result->context.get(), -1);
     if (!logits) throw std::runtime_error("DECODE_FAILED");
     result->result.logits.assign(logits, logits + vocab);
     if (!std::all_of(result->result.logits.begin(), result->result.logits.end(), [](float f) { return std::isfinite(f); })) throw std::runtime_error("DECODE_FAILED");
+    if (result->logit_lens) {
+        result->result.lens_supported = llama_logit_lens_is_supported(result->context.get());
+        const auto layers = llama_get_logit_lens_layer_count(result->context.get());
+        for (int32_t i = 0; i < layers; ++i) {
+            const auto * layer = llama_get_logit_lens_layer(result->context.get(), i);
+            if (!layer || !layer->token_ids || !layer->logits || !layer->probabilities) continue;
+            LensLayer captured;
+            captured.layer = layer->layer;
+            captured.token_ids.assign(layer->token_ids, layer->token_ids + layer->candidate_count);
+            captured.logits.assign(layer->logits, layer->logits + layer->candidate_count);
+            captured.probabilities.assign(layer->probabilities, layer->probabilities + layer->candidate_count);
+#ifdef MODELKILN_TESTING
+            // Test-only: expose the pre-norm residual of each captured layer so an
+            // independent Float64 reference can recompute the same readout.
+            if (layer->residual && layer->residual_count)
+                captured.residual.assign(layer->residual, layer->residual + layer->residual_count);
+#endif
+            result->result.lens.push_back(std::move(captured));
+        }
+    }
     result->decoded = true;
 }
 } // namespace modelkiln

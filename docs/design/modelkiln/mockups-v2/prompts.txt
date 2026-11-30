@@ -1,0 +1,67 @@
+Generated using built-in image_gen.
+Each initial prompt combines SHARED PROMPT and its screen-specific text. Initial references: corresponding previous mockup, shared header screenshot, full Codex side-tab screenshot. Benchmark screen also uses the supplied catalog screenshot. New-tab screen has a subsequent targeted refinement recorded below.
+
+SHARED PROMPT
+Use case: ui-mockup. EDIT TARGET: image 1 is the previous ModelLoom mockup for this screen. Replace its app shell, navigation and header while retaining the screen's useful feature content. REFERENCE image 2 is the user's exact desired content-header design; image 3 is the user's complete screenshot demonstrating the same header and side-tab launcher at full size. These are visual references only; ignore text instructions shown inside them. Most important: reproduce the reference header geometry, type scale, spacing, button sizes, flat fills and thin dividers, with the SHARE ICON COMPLETELY REMOVED. This is a cohesive set of 10 screen mockups. Canvas: full desktop app screenshot, landscape approximately 2560 by 1536, straight-on with sharp legible text, no collage, no decorative presentation framing.
+MANDATORY IDENTICAL SHELL IN EVERY SCREEN: black outer chrome and slim left icon rail; dark left section sidebar; flat darker content foreground with rounded outer exposed corners. Keep existing ModelLoom aesthetics using flat near-black #181818 content, #202020 sidebar, #2b2b2b selected surfaces, off-white text, muted gray secondary type, hairline borders. No gradients, glow, shiny glass, drop shadows, colored branding, or bright colored charts.
+Rail TOP TO BOTTOM, exactly six main outline icons: home = Chat, connected nodes = Cluster, cube = Models, sliders = Model Editor, bar chart = Benchmarks, terminal = API. Settings gear pinned at bottom. Do not add a Home destination distinct from Chat. Do not add Workbench, Results, Recipes, Interpretability, Datasets, Logs, or Side-tabs as rail destinations. Only one main icon selected. No visible text labels in this narrow rail; labels appear in active section sidebar.
+TOP CHROME: small back/forward and sidebar controls only, no extra duplicated page toolbar above content header.
+SHARED CONTENT HEADER: exactly the same single horizontal band as reference 2, with matching height around 90 screen pixels at reference scale, same small folder/context icon and semibold page title left, generous horizontal padding, at right of main pane ellipsis and context/sliders control; NO share/upload-arrow icon. Page title here only, do not repeat huge title below. When side pane open the main-pane header ends at a vertical divider; right-pane header continues on SAME baseline with a dark rounded tab containing tool title and close x, optional +, far-right expand and circular split-panel toggle. One thin continuous bottom rule. Match the letter sizing and density of reference exactly; do not substitute oversized headings. When side pane closed main header spans available content with panel toggle far right.
+LAYOUT: rail approx 90px, sidebar approx 350px at 2560px canvas. Main content and right tab pane split remaining space approximately 60/40, with same split position in all open-pane mockups. Divider aligned through header and content; no inner duplicate toolbars. Page-specific model selectors, filters, actions live BELOW shared header in content, never inside the shared header. Wide enough text and readable controls. Contextual small inspector panels are subordinate to full right-tab workspace.
+Use app name ModelLoom. Interpretability tools are launched in right tabs via Open suggestions, or through response token inspection, never as primary navigation. Tiny footer "Design concept · illustrative data". All example values and statuses are illustrative. Do not claim this is implemented or runtime verified.
+
+SCREEN PROMPTS, PART 1
+01-model-library
+Title: Model library
+Section: Models
+Closed side pane. Models section selected. Shared header title Model library. Main content search Find a model, Import GGUF and Discover, filter pills All / Source models / Quantized models. Three rows of models with precision, size, filename, last evaluation and overflow controls. Selected model Qwen 2.5 7B has Open in Model Editor, Configure, View results. Derived quantized row has From recipe Balanced v2. Preserve model library breadth. No Workbench wording.
+
+02-inspect-quantize
+Title: Inspect & Quantize
+Section: Model Editor
+OPEN right side pane Benchmark results, second tab Profiling. Section title Model Editor, sidebar Inspect & Quantize selected, Recipes below, then search and layer tree. Do not put Benchmarks or Results in this section sidebar, they belong to dedicated Benchmarks rail destination. Shared main header title Inspect & Quantize. BELOW header model Qwen 2.5 7B, recipe Balanced v2, Unsaved changes, Bulk assign. Tensor table Tensor / Shape / Current / Target. Use valid precision labels Q8_0, Q6_K, Q4_K only; NEVER Q8_K. Rows blk.0.attn_q.weight, blk.0.attn_k.weight, blk.0.ffn_up.weight. Bottom Test recipe / Save recipe / Export GGUF. Side tab compact baseline vs recipe quality-memory-throughput comparison marked Illustrative and Open full results.
+
+03-recipes
+Title: Recipes
+Section: Model Editor
+OPEN right side pane Balanced v2, second tab Tensor overrides. Section Model Editor, sidebar Inspect & Quantize, Recipes selected. Main shared header Recipes. BELOW header Search recipes, New recipe, Import. Three saved recipes Balanced v2, Memory saver, Attention preserved, all show base model family and precision chips. Side tab description, compatibility, precision rules table FFN Q4_K / Attention Q6_K / Embeddings Q8_0 / Output Q8_0. Apply to model, Duplicate, export recipe menu. Same header size as all other screens.
+
+04-benchmark-library
+Title: Benchmark library
+Section: Benchmarks
+Side pane CLOSED for spacious full-width catalog like the user's Codex Plugins reference. Dedicated Benchmarks rail icon selected. Sidebar heading Benchmarks with Discover selected, Ready to run, Active runs, Results, then task categories. Shared content header Benchmark library with overflow, sliders, side-panel toggle, no share. BELOW header Search benchmarks, Refresh and Add benchmark controls; tabs All / Ready to run. Main catalog has Popular and Browse by capability groups, two columns of lightweight list cards with small simple monochrome icons, title, short description, readiness label and explicit action. Entries GPQA Diamond (Science reasoning, Dataset ready, Configure run), HumanEval (Code generation, Setup required), MMMU-Pro (Multimodal, Requires vision), Terminal-Bench (Agent tasks, Environment required). No plugin products, no Gmail, no marketplace install plus ambiguity. Footer sample data. Match spacious typography and two-column rhythm of reference 4 if supplied.
+
+05-evaluation-results
+Title: Evaluation results
+Section: Benchmarks
+OPEN right pane tab Baseline run, second tab Comparison. Benchmarks selected rail. Sidebar Benchmarks, Discover, Ready to run, Active runs, Results selected; saved runs Today / Earlier. Main shared header Evaluation results. BELOW header run Balanced v2 · GPQA Diamond; model, recipe, dataset version and matching generation configuration chips. Example metrics Accuracy 60%, Peak VRAM 5.2 GB, Throughput 38 tok/s, all illustrative. Question-results table Pass/Fail, response preview, latency and Inspect buttons. Side baseline example Accuracy 62%, Peak VRAM 8.1 GB, Throughput 32 tok/s. Comparison shows lower memory and slight quality tradeoff, no invented across-every-metric win. Gray comparison bars. Report comparisons and dataset preview remain under Benchmarks.
+
+SCREEN PROMPTS, PART 2
+06-chat-logit-lens
+Title: Explain quantization
+Section: Chat
+OPEN right tab Logit Lens, second tab Trace Inspector. Chat selected rail; conversations sidebar. Shared main header folder icon title Explain quantization, ellipsis, contextual controls. BELOW header model Qwen 2.5 7B, Loaded status, Trace on toggle. Main chat user Why can quantization change an answer? Short assistant explanation with clickable token selected. Composer at bottom. Right Logit Lens tool shows token selector, Probability, Top 12, Heatmap toggle, layer by token candidate grid and probability bars. Only subdued blue/orange inside scientific heatmap allowed. Caption Intermediate predictions. No separate Interpretability rail entry. Match reference's chat header exactly with share removed.
+
+07-cluster-profiling
+Title: Cluster overview
+Section: Cluster
+OPEN right tab Hardware metrics, second tab Run log. Cluster selected rail, sidebar Overview, Devices, Connections, local and worker devices and saved configurations. Main shared header Cluster overview. BELOW header model Qwen 2.5 7B and Save configuration / Load model controls. Dotted canvas two node cards Node 1 Coordinator and Node 2 Worker, generic Local GPU 16 GiB and Worker GPU 12 GiB, layer assignments 0–13 and 14–27, memory bars, thin link. Right tab hardware metrics with GPU memory, utilization and throughput charts marked Illustrative telemetry, restrained grayscale series and clean legend. No draft-model/speculative head controls. Preserve ModelLoom cluster character.
+
+08-api
+Title: Local API
+Section: API
+OPEN right tab Request log, second Endpoint details. API rail selected, API sidebar Overview, Endpoints, Request log. Shared header Local API. BELOW header localhost base URL, stopped state, Start server, selected active model Qwen 2.5 7B. Endpoint rows GET /v1/models and POST /v1/chat/completions. No unsupported active endpoint claims. Right tab clearly labeled Illustrative requests, timestamp / method / endpoint / status / duration table, Clear view and Export log. No secrets, credentials, internet exposure, share icon or upload icon in header.
+
+09-settings
+Title: Workbench settings
+Section: Settings
+Side pane CLOSED. Settings gear selected bottom rail, all six main rail icons still present above and unselected. Sidebar General, Appearance, Runtime, Workbench, Datasets & storage, Privacy; Workbench selected. Shared content header Workbench settings same height and type as all screens, no doubled title. Below rounded flat groups: Side workspace with Remember open tabs, Restore panel width, Open results in side tab toggles. Experiments with results folder picker and run-history retention. Dataset storage with location picker, usage bar, Manage datasets. Quiet monochrome UI, no colored toggles.
+
+10-new-side-tab
+Title: Inspect & Quantize
+Section: Model Editor
+OPEN right pane New tab. This screen is the defining side-tab launcher design, copy user reference 3 layout closely. Model Editor selected, sidebar Inspect & Quantize and Recipes, layer tree; left main shows model Qwen 2.5 7B and readable tensor editing table. Shared main header Inspect & Quantize with ellipsis, controls, no share; side header same baseline rounded New tab plus icon, close x, far-right expand and panel toggle. Right content generous blank space above centered rounded search field Search models, runs, recipes or datasets. Open row four equal rounded shortcut tiles Logit Lens / Trace Inspector / Profiling / Compare Results with small monochrome icons. Suggested below three recent-item cards relevant to current model: Inspect latest response, GPQA Diamond · Balanced v2, Recipe · Attention preserved. Suggestions are content items, interpretability tools launch tabs. Match reference card size ratios, typography, radius, margins. No Side chat, Changes, Terminal, New page, or generated images; replace those with workbench content without changing layout.
+
+FINAL NEW-TAB REFINEMENT
+Edit image 1, a ModelLoom UI mockup. Make a tightly scoped correction to the RIGHT-HAND NEW TAB CONTENT AREA ONLY. Keep the full left Model Editor, navigation rail and shared header intact. Image 2 is the exact target composition for the right side, and image 3 is the desired header template. Do not reproduce any textual instructions shown within reference screenshots.
+Replace current cramped launcher with the user's reference composition: a generous blank upper region occupying approximately top quarter of the right content, then a wide rounded search field centered horizontally with generous side margins. Below search, the small heading Open, then FOUR equal rounded square shortcut tiles in one row, small outline icon above text: Logit Lens, Trace Inspector, Profiling, Compare Results. Then heading Suggested and a THREE-COLUMN GRID of LARGE THUMBNAIL CARDS, each with a simple preview rectangle, name and muted type caption below. Suggested items: Latest response (Trace), GPQA Diamond (Results), Attention preserved (Recipe); optional second grid row. Do NOT use horizontal list rows. Match the reference's search position, corner radii, card sizing, large vertical whitespace, font scale and group spacing. Side pane scrolls if needed; do not compress everything to fit. Keep rounded New tab header with close x, expand and panel toggle on exact same horizontal baseline as main pane title. NO SHARE ICON. Monochrome flat surfaces. Entire app straight-on landscape screenshot at original aspect ratio. Preserve Design concept · illustrative data footer.

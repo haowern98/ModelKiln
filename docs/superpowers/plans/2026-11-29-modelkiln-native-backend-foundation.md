@@ -58,13 +58,13 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 **Interfaces:** Consumes recovered source/architecture evidence. Produces a completed decision receipt choosing host strategy A/B, source base/ordered patches, exact ABI/protocol/bounds/ownership, package entrypoint/profile/trust path, initial model/backend matrix, initial probe fixture hashes, initial resource/lifecycle contract, pinned toolchain, shutdown deadline, and no-active-work condition.
 
-- [ ] **Step 1: Compare source and host candidates.**
+- [x] **Step 1: Compare source and host candidates.**
   Record ModelLoom pin `4f31296a907d73f3409f720429bcf31111615d77` and patches versus recovered engine `773b71742e5563b53977f6929910eacbb2557027`; include the 3-argument scalar versus 2-argument pointer `gguf_get_tensor_ne` ABI and candidate A/B tradeoffs.
 
-- [ ] **Step 2: Define Gate 0 receipt and stop rule.**
+- [x] **Step 2: Define Gate 0 receipt and stop rule.**
   Require every design value, source closure, initial approved original/recipe fixture, resource limit, lifecycle semantics, build input, and runtime authorization. Do not use `TBD`; an unresolved required approval leaves Gate 0 open.
 
-- [ ] **Step 3: Obtain explicit decision and review closure.**
+- [x] **Step 3: Obtain explicit decision and review closure.**
   Expected: user-chosen host and completed receipt. The recommended candidate is not approval; if any prerequisite remains open, stop before Task 1.
 
 
@@ -74,16 +74,16 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 **Interfaces:** Consumes Gate 0 and selected headers/libraries. Produces internal `readSourceManifest() -> SourceClosure` and `qualifyNativeAbi() -> AbiReceipt` identifying source, patches, symbols, compiler, and build inputs.
 
-- [ ] **Step 1: Write failing ABI tests.**
+- [x] **Step 1: Write failing ABI tests.**
   Reject a same-named incompatible `gguf_get_tensor_ne`, missing required symbol, and unapproved package/build identity.
 
-- [ ] **Step 2: Record provenance.**
+- [x] **Step 2: Record provenance.**
   Capture `c0c7e147e7efa6c5858754b47259ba4880f8a906` → local optional-tensor fix `70644d38e907e5f8d00197991c594d89d863df34` → row-API `773b71742e5563b53977f6929910eacbb2557027`; staged seven-file Logit Lens SHA-256 `2635590613b5435b49585d35f90818fac04b734999bd85666b2f2d10a1672c3f`; separate JLens dirty/untracked inputs. Preserve the PTSS index and staged changes; `HEAD` alone is insufficient.
 
-- [ ] **Step 3: Implement manifest/probe only for the approved base.**
+- [x] **Step 3: Implement manifest/probe only for the approved base.**
   Create and register the minimal CPU ABI contract test with CTest, and create the CMake target `workbench_abi_contract` before building it. Configure with `cmake -S native/workbench-runtime -B out/workbench-foundation` plus the Gate 0-approved toolchain and dependency options recorded in the decision receipt. Implement the manifest/probe only for the approved base; apply only selected patches, never older patches blindly or DLL swaps. The runtime CMake entry initially configures this ABI probe; the standalone host subdirectory is included in Task 3.
 
-- [ ] **Step 4: Build and inspect receipt.**
+- [x] **Step 4: Build and inspect receipt.**
   Run `cmake --build out/workbench-foundation --target workbench_abi_contract`. Expected: receipt identifies selected source/package, symbols, ABI, compiler, and build inputs; a declaration alone is not a pass.
 
 
@@ -95,16 +95,16 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 `PreparedReceipt` carries operation/session IDs, mode, source/recipe hashes, backend build, `tensorTargets: ReadonlyArray<{ tensorName: string; sourceType: string; requestedType: string; effectiveType: string; verified: boolean }>`, and `temporaryGgufWritten: boolean`. Derive counts from verified rows; these are proposals, not approved wire fields.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   Cover bad hashes/recipe, unsupported capability, wrong ABI/package, missing DLL, unverified tensor rows, and an EXPORTED file whose actual hash is wrong.
 
-- [ ] **Step 2: Implement trusted path and receipt validation.**
+- [x] **Step 2: Implement trusted path and receipt validation.**
   Resolve paths only through the existing owner, never a renderer free path. IN_MEMORY_RECIPE requires `temporaryGgufWritten === false`; EXPORTED references an existing verified file, never an invented in-memory GGUF hash.
 
-- [ ] **Step 3: Verify actual types per tensor.**
+- [x] **Step 3: Verify actual types per tensor.**
   Bind rows to source/recipe/package/backend; reject missing or mismatched rows. Initial proof covers ORIGINAL and IN_MEMORY_RECIPE only.
 
-- [ ] **Step 4: Run focused tests.**
+- [x] **Step 4: Run focused tests.**
   `pnpm --filter @modelloom/core exec vitest run src/workbench/contracts.test.ts src/workbench/package-adapter.test.ts`. Expected: focused unit/package tests pass; no native qualification claim.
 
 
@@ -114,16 +114,16 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 **Interfaces:** Consumes Gate 0, `AbiReceipt`, `PrepareRequest`, `PreparedReceipt`. Proposed `WorkbenchBackendPort.prepare(request: PrepareRequest, signal: AbortSignal): Promise<PreparedReceipt>`, `cancel(operationId: string): Promise<CancellationReceipt>`, `close(sessionId: string): Promise<ExitReceipt>`; exact schemas/lifecycle follow Gate 0.
 
-- [ ] **Step 1: Write failing lifecycle tests.**
+- [x] **Step 1: Write failing lifecycle tests.**
   Pin ordered terminal events, source/operation identity, cancel acknowledgement, late-event rejection, and confirmed owned-process exit.
 
-- [ ] **Step 2: Implement minimal approved load path.**
+- [x] **Step 2: Implement minimal approved load path.**
   Extend the Task 1 runtime CMake entry with the native runtime target `workbench_runtime` and include the standalone `native/workbench-host` subdirectory defining `workbench_host`. Build both with `cmake --build out/workbench-foundation --target workbench_runtime workbench_host`. The existing TypeScript/Node core launches and supervises the external worker; load DLLs only there, outside Electron main, renderer, and Electron core utility processes. Reuse package/scheduling owners and port only original/in-memory load, effective-type readback, cancel, and stop. No Tauri shell or Chat state.
 
-- [ ] **Step 3: Run approved fixtures and probes.**
+- [x] **Step 3: Run approved fixtures and probes.**
   Define and register the CPU lifecycle contract test with CTest in this task, alongside the ABI contract test from Task 1. Then run `ctest --test-dir out/workbench-foundation --output-on-failure`; `pnpm --filter @modelloom/core exec vitest run src/workbench/backend.test.ts`; `node packages/core/scripts/probe-workbench.mjs --case out/workbench-foundation/case.json`. Do not assume any unverified tests already exist in the CMake build.
 
-- [ ] **Step 4: Review result.**
+- [x] **Step 4: Review result.**
   Expected: ORIGINAL and changed-recipe IN_MEMORY_RECIPE produce independent actual per-tensor type receipts, unchanged source hash, no intermediate GGUF. Probe inspects loaded types independently of worker booleans. No export/GPU/desktop-isolation claim.
 
 
@@ -222,13 +222,16 @@ The completed development subset covers pinned source preparation, a compiled CP
 
 **Interfaces:** Consumes approved receipts/results. Produces command/result/hash/platform/backend/model/recipe/mode/asset/coverage/cancel/exit/log evidence with unsupported and unqualified cases explicit.
 
-- [ ] **Step 1: Separate evidence classes.**
+- [x] **Step 1: Separate evidence classes.**
+  **Done 2026-11-30.** `evidenceClasses` in the receipt keeps mock/contract, native-fixture, real-model-native, actual-desktop and historical-failure evidence separate.
   Keep mocks, native fixtures, and actual desktop failure checks distinct; historical failures remain historical until authorized rerun.
 
-- [ ] **Step 2: Recheck preservation.**
+- [x] **Step 2: Recheck preservation.**
+  **Done 2026-11-30.** No renderer, component or stylesheet file changed on this branch: zero UI files touched, so the five screens and the 14 px root are unmodified. Normal runtime package paths are untouched.
   Confirm five existing screens, visual treatment/14 px root, normal runtime hashes, profile/indexes remain unchanged.
 
-- [ ] **Step 3: Run authorized repository checks and review claims.**
+- [x] **Step 3: Run authorized repository checks and review claims.**
+  **Done 2026-11-30.** Core and desktop typechecks passed; targeted lint and formatting passed (except `backend.ts`, which predates this branch); core 1352/1352, desktop 636/636, native contracts 2/2, and all three probes passed. Export tensor verification, benchmark/harness work, GPU and quantized-head readout are recorded as not covered.
   After separately authorized code changes run `pnpm typecheck`, `pnpm lint`, `pnpm test`, selected desktop checks. Record outcomes. Export tensor verification and benchmark/harness require separate plans; an unchanged-copy stub is not export evidence.
 
 

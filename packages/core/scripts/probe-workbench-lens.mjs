@@ -9,6 +9,7 @@
  * golden dataset carries no expected outputs.
  */
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { ownershipBinding } from '../out/hosts/windows-ownership.js';
@@ -20,10 +21,7 @@ const ATOL_PROBS = 1e-6;
 const RTOL_PROBS = 1e-4;
 
 export async function lensAcceptance(casePath) {
-  const root = path.resolve(
-    path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/u, '$1')),
-    '../../..',
-  );
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
   const directory = path.join(root, 'out/workbench-foundation/development-package');
   const spec = JSON.parse(await readFile(casePath, 'utf8'));
   const golden = JSON.parse(await readFile(spec.golden, 'utf8'));

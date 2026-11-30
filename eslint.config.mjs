@@ -45,7 +45,23 @@ export default tseslint.config(
   {
     files: ['**/*.mjs'],
     ...tseslint.configs.disableTypeChecked,
-    languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+        // Node timers are global; these scripts use them without importing.
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
+      },
+    },
+  },
+  {
+    // Declaration files describe types for an untyped .mjs module and are not
+    // part of a tsconfig program, so typed rules cannot run on them.
+    files: ['**/*.d.mts', '**/*.d.ts'],
+    ...tseslint.configs.disableTypeChecked,
   },
   prettier,
 );

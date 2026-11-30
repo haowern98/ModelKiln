@@ -1,6 +1,7 @@
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 import { existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 /**
  * Real Electron acceptance for the external workbench worker.
@@ -28,7 +29,6 @@ const developmentPackage = path.resolve(
 /** Processes owned by the launched app, matched by image name. */
 function ownedImages(executableNames: readonly string[]): number[] {
   if (process.platform !== 'win32') return [];
-  const { execFileSync } = require('node:child_process') as typeof import('node:child_process');
   const wanted = new Set(executableNames.map((name) => name.toLowerCase()));
   const output = execFileSync('tasklist', ['/FO', 'CSV', '/NH'], {
     encoding: 'utf8',
@@ -38,7 +38,7 @@ function ownedImages(executableNames: readonly string[]): number[] {
   for (const line of output.split(/\r?\n/u)) {
     const cells = line.match(/"([^"]*)"/gu);
     if (!cells || cells.length < 2) continue;
-    const image = cells[0]!.slice(1, -1).toLowerCase();
+    const image = cells[0].slice(1, -1).toLowerCase();
     if (!wanted.has(image)) continue;
     const pid = Number(cells[1]!.slice(1, -1));
     if (Number.isInteger(pid) && pid > 0) pids.push(pid);
@@ -94,7 +94,7 @@ test('holds a real worker while the app stays responsive and reports truthful st
     await expect(window.getByRole('heading', { name: 'Model library', exact: true })).toBeVisible();
 
     // Import the approved model through the trusted picker path.
-    await app.evaluate(async ({ dialog }, file) => {
+    await app.evaluate(({ dialog }, file) => {
       dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [file] });
     }, model!);
     await window.getByRole('button', { name: 'Import GGUF', exact: true }).click();

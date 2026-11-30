@@ -20,7 +20,10 @@ const ATOL_PROBS = 1e-6;
 const RTOL_PROBS = 1e-4;
 
 export async function lensAcceptance(casePath) {
-  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/u, '$1')), '../../..');
+  const root = path.resolve(
+    path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/u, '$1')),
+    '../../..',
+  );
   const directory = path.join(root, 'out/workbench-foundation/development-package');
   const spec = JSON.parse(await readFile(casePath, 'utf8'));
   const golden = JSON.parse(await readFile(spec.golden, 'utf8'));
@@ -29,7 +32,9 @@ export async function lensAcceptance(casePath) {
   if (golden.model !== path.basename(spec.modelPath))
     return { passed: false, reason: 'GOLDEN_MODEL_MISMATCH' };
 
-  const modelSha = createHash('sha256').update(await readFile(spec.modelPath)).digest('hex');
+  const modelSha = createHash('sha256')
+    .update(await readFile(spec.modelPath))
+    .digest('hex');
   if (modelSha !== golden.modelSha256) return { passed: false, reason: 'MODEL_HASH_MISMATCH' };
 
   const native = ownershipBinding();
@@ -109,8 +114,7 @@ export async function lensAcceptance(casePath) {
     await rm(scratch, { recursive: true, force: true });
   }
 
-  if (!prepared.lensSupported)
-    return { passed: false, reason: 'LENS_UNSUPPORTED_BY_ENGINE' };
+  if (!prepared.lensSupported) return { passed: false, reason: 'LENS_UNSUPPORTED_BY_ENGINE' };
   if (!Array.isArray(prepared.lens) || prepared.lens.length === 0)
     return { passed: false, reason: 'NO_LENS_ROWS' };
 
@@ -141,10 +145,32 @@ export async function lensAcceptance(casePath) {
       );
       worstLogit = Math.max(worstLogit, logitError);
       worstProb = Math.max(worstProb, probError);
-      if (!withinTolerance(actual.logits[actualIndex], expected.logits[goldIndex], ATOL_LOGITS, RTOL_LOGITS))
-        return { passed: false, reason: `LOGIT_TOLERANCE:${expected.layer}:${token}`, error: logitError };
-      if (!withinTolerance(actual.probabilities[actualIndex], expected.probabilities[goldIndex], ATOL_PROBS, RTOL_PROBS))
-        return { passed: false, reason: `PROB_TOLERANCE:${expected.layer}:${token}`, error: probError };
+      if (
+        !withinTolerance(
+          actual.logits[actualIndex],
+          expected.logits[goldIndex],
+          ATOL_LOGITS,
+          RTOL_LOGITS,
+        )
+      )
+        return {
+          passed: false,
+          reason: `LOGIT_TOLERANCE:${expected.layer}:${token}`,
+          error: logitError,
+        };
+      if (
+        !withinTolerance(
+          actual.probabilities[actualIndex],
+          expected.probabilities[goldIndex],
+          ATOL_PROBS,
+          RTOL_PROBS,
+        )
+      )
+        return {
+          passed: false,
+          reason: `PROB_TOLERANCE:${expected.layer}:${token}`,
+          error: probError,
+        };
       compared += 1;
     }
 

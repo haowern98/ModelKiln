@@ -16,12 +16,7 @@
 import { writeFile, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import {
-  GgufReader,
-  lensReadout,
-  goldenDigest,
-  withinTolerance,
-} from './logit-lens-reference.mjs';
+import { GgufReader, lensReadout, goldenDigest, withinTolerance } from './logit-lens-reference.mjs';
 
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -39,7 +34,9 @@ try {
   const lengthKey = [...metadata.keys()].find((key) => key.endsWith('.embedding_length'));
   if (!lengthKey) throw Error('MISSING_EMBEDDING_LENGTH');
   const width = Number(metadata.get(lengthKey));
-  const epsilonKey = [...metadata.keys()].find((key) => key.endsWith('.attention.layer_norm_rms_epsilon'));
+  const epsilonKey = [...metadata.keys()].find((key) =>
+    key.endsWith('.attention.layer_norm_rms_epsilon'),
+  );
   const epsilon = epsilonKey ? Number(metadata.get(epsilonKey)) : 1e-5;
 
   const norm = await reader.float32('output_norm.weight');
@@ -58,7 +55,12 @@ try {
   let residuals = null;
   if (residualsFile) {
     const capture = JSON.parse(await readFile(residualsFile, 'utf8'));
-    if (capture.sourceSha256 !== createHash('sha256').update(await readFile(model)).digest('hex'))
+    if (
+      capture.sourceSha256 !==
+      createHash('sha256')
+        .update(await readFile(model))
+        .digest('hex')
+    )
       throw Error('RESIDUAL_SOURCE_MISMATCH');
     residuals = capture;
   }
@@ -89,7 +91,9 @@ try {
     name: 'logit-lens-cpu-f32-v1',
     profile: 'cpu-f32',
     model: path.basename(model),
-    modelSha256: createHash('sha256').update(await readFile(model)).digest('hex'),
+    modelSha256: createHash('sha256')
+      .update(await readFile(model))
+      .digest('hex'),
     dimensions: { embedding: width, vocabulary: head.shape[1], layers },
     epsilon,
     outputHead: headName,

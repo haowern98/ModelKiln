@@ -14,6 +14,7 @@
  *     "residualsFile": "...json" }
  */
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { withinTolerance } from './logit-lens-reference.mjs';
@@ -43,7 +44,7 @@ export async function readAssetLayer(assetPath, layer) {
 }
 
 function halfToFloat(half) {
-  const sign = (half & 0x8000) ? -1 : 1;
+  const sign = half & 0x8000 ? -1 : 1;
   const exponent = (half >> 10) & 0x1f;
   const mantissa = half & 0x3ff;
   if (exponent === 0) return sign * mantissa * 2 ** -24;
@@ -57,7 +58,8 @@ export function applyJacobian(matrix, dimension, residual) {
   for (let row = 0; row < dimension; row += 1) {
     let sum = 0;
     const base = row * dimension;
-    for (let column = 0; column < dimension; column += 1) sum += matrix[base + column] * residual[column];
+    for (let column = 0; column < dimension; column += 1)
+      sum += matrix[base + column] * residual[column];
     out[row] = sum;
   }
   return out;
@@ -82,7 +84,7 @@ export async function jacobianAcceptance(casePath) {
   if (!expected.every(Number.isFinite)) return { passed: false, reason: 'NON_FINITE_RESULT' };
 
   // The worker's answer for the same layer and residual, through the native reader.
-  const actual = await readNativeLayer(spec.assetPath, spec.layer, residual, asset.dimension);
+  const actual = await readNativeLayer(spec.assetPath, spec.layer, residual);
   if (!actual) return { passed: false, reason: 'NATIVE_READER_UNAVAILABLE' };
 
   let worst = 0;
@@ -129,20 +131,24 @@ async function digestFile(file) {
  * built test binary, which reads one matrix and emits its first rows, so a
  * disagreement between the two independent implementations is detectable.
  */
-async function readNativeLayer(assetPath, layer, residual, dimension) {
+async function readNativeLayer(assetPath, layer, residual) {
   const { execFileSync } = await import('node:child_process');
-  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/u, '$1')), '../../..');
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
   const binary = path.join(root, 'out/workbench-foundation/runtime/workbench_jacobian_apply.exe');
   const residualFile = path.join(root, 'out/manual/jacobian-residual.json');
   const { writeFile } = await import('node:fs/promises');
   await writeFile(residualFile, JSON.stringify({ residual: Array.from(residual) }));
   let stdout;
   try {
-    stdout = execFileSync(binary, ['--asset', assetPath, '--layer', String(layer), '--residual', residualFile], {
-      encoding: 'utf8',
-      maxBuffer: 256 * 1024 * 1024,
-      timeout: 120_000,
-    });
+    stdout = execFileSync(
+      binary,
+      ['--asset', assetPath, '--layer', String(layer), '--residual', residualFile],
+      {
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+        timeout: 120_000,
+      },
+    );
   } catch (error) {
     if (error && error.code === 'ENOENT') return null;
     throw error;

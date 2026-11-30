@@ -14,7 +14,19 @@ export const WORKBENCH_LIMITS = Object.freeze({ controlBytes: MAX_CONTROL_BYTES 
  *  tensors report it; it is not a conversion *target* in the worker, which
  *  rejects F32 as a recipe assignment. */
 export const TARGET_TYPES = Object.freeze([
-  'F32', 'BF16', 'F16', 'Q8_0', 'Q6_K', 'Q5_K', 'Q5_1', 'Q5_0', 'Q4_K', 'Q4_1', 'Q4_0', 'Q3_K', 'Q2_K',
+  'F32',
+  'BF16',
+  'F16',
+  'Q8_0',
+  'Q6_K',
+  'Q5_K',
+  'Q5_1',
+  'Q5_0',
+  'Q4_K',
+  'Q4_1',
+  'Q4_0',
+  'Q3_K',
+  'Q2_K',
 ] as const);
 export type TargetType = (typeof TARGET_TYPES)[number];
 export type ArtifactMode = 'ORIGINAL' | 'EXPORTED' | 'IN_MEMORY_RECIPE';

@@ -17,6 +17,7 @@
  */
 import { open } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { Buffer } from 'node:buffer';
 
 /** Minimal GGUF v3 reader: enough for metadata, tensor index and raw bytes. */
 export class GgufReader {
@@ -158,8 +159,7 @@ export function rmsNorm(vector, weight, epsilon) {
 export function applySoftcap(logits, softcap) {
   if (!softcap) return logits;
   const out = new Float64Array(logits.length);
-  for (let i = 0; i < logits.length; i += 1)
-    out[i] = Math.tanh(logits[i] / softcap) * softcap;
+  for (let i = 0; i < logits.length; i += 1) out[i] = Math.tanh(logits[i] / softcap) * softcap;
   return out;
 }
 
@@ -183,7 +183,14 @@ export function softmax(logits) {
  *
  * @param {{residual: Float64Array, normWeight: Float64Array, outputWeight: {shape:number[],values:Float64Array}, epsilon: number, softcap?: number, topK?: number}} input
  */
-export function lensReadout({ residual, normWeight, outputWeight, epsilon, softcap = 0, topK = 64 }) {
+export function lensReadout({
+  residual,
+  normWeight,
+  outputWeight,
+  epsilon,
+  softcap = 0,
+  topK = 64,
+}) {
   const normalized = rmsNorm(residual, normWeight, epsilon);
   const [width, vocab] = outputWeight.shape;
   if (width !== normalized.length) throw Error('DIMENSION_MISMATCH');

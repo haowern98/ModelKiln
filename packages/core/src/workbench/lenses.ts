@@ -22,10 +22,7 @@ export interface ReadCapturedTraceRequest {
 }
 
 export interface WorkbenchLensPort {
-  readCapturedTrace(
-    request: ReadCapturedTraceRequest,
-    signal: AbortSignal,
-  ): Promise<CapturedTrace>;
+  readCapturedTrace(request: ReadCapturedTraceRequest, signal: AbortSignal): Promise<CapturedTrace>;
 }
 
 export interface LensDeps {
@@ -40,8 +37,7 @@ const candidates = 64;
 
 /** Rejects a trace that is not self-consistent before any caller sees it. */
 function validate(trace: CapturedTrace): CapturedTrace {
-  if (trace.supported && trace.layers.length === 0)
-    throw Error('INVALID_LENS_TRACE');
+  if (trace.supported && trace.layers.length === 0) throw Error('INVALID_LENS_TRACE');
   const seen = new Set<number>();
   for (const layer of trace.layers) {
     if (!Number.isInteger(layer.layer) || layer.layer < 0) throw Error('INVALID_LENS_TRACE');

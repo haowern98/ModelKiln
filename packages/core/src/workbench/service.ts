@@ -183,7 +183,7 @@ export function createWorkbenchService(deps: WorkbenchServiceDeps) {
         await teardown(orphan, true).catch(() => undefined);
         deps.log(
           'runtime',
-          `workbench.failed code=${error instanceof Error ? error.name === 'Error' ? 'INVALID_WORKBENCH_RECEIPT' : 'WORKBENCH_FAILED' : 'WORKBENCH_FAILED'}`,
+          `workbench.failed code=${error instanceof Error ? (error.name === 'Error' ? 'INVALID_WORKBENCH_RECEIPT' : 'WORKBENCH_FAILED') : 'WORKBENCH_FAILED'}`,
         );
         throw error;
       }

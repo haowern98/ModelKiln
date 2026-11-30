@@ -147,8 +147,11 @@ export interface ReplayWindow {
 export function buildReplayContext(window: ReplayWindow): number[] {
   const { inputTokenRecord, selectedTokenIndex } = window;
   if (!inputTokenRecord.length) throw Error('EMPTY_TOKEN_RECORD');
-  if (!Number.isInteger(selectedTokenIndex) || selectedTokenIndex < 0 ||
-      selectedTokenIndex >= inputTokenRecord.length)
+  if (
+    !Number.isInteger(selectedTokenIndex) ||
+    selectedTokenIndex < 0 ||
+    selectedTokenIndex >= inputTokenRecord.length
+  )
     throw Error('INVALID_SELECTED_INDEX');
   const context = inputTokenRecord.slice(0, selectedTokenIndex);
   // Excluding the selected token must not leave nothing to replay.

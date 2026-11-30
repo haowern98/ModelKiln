@@ -106,9 +106,9 @@ describe('workbench service', () => {
   it('refuses a second load while one is admitted', async () => {
     const { service } = setup();
     await service.prepare(selection);
-    await expect(
-      service.prepare({ ...selection, operationId: 'operation-2' }),
-    ).rejects.toThrow('BUSY');
+    await expect(service.prepare({ ...selection, operationId: 'operation-2' })).rejects.toThrow(
+      'BUSY',
+    );
   });
 
   it('keeps chat and api admission open while a workbench model is busy', async () => {
@@ -178,9 +178,9 @@ describe('workbench service', () => {
     // Unconfirmed exit must retain ownership: releasing sealed handles here
     // would free the package while the worker may still be running.
     expect(release).not.toHaveBeenCalled();
-    await expect(
-      blocked.prepare({ ...selection, operationId: 'operation-2' }),
-    ).rejects.toThrow('BUSY');
+    await expect(blocked.prepare({ ...selection, operationId: 'operation-2' })).rejects.toThrow(
+      'BUSY',
+    );
     // The original service still works; the failed one retains ownership.
     expect(service.busy()).toBe(false);
   });

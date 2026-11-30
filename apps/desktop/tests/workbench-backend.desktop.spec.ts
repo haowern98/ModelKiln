@@ -30,11 +30,10 @@ function ownedImages(executableNames: readonly string[]): number[] {
   if (process.platform !== 'win32') return [];
   const { execFileSync } = require('node:child_process') as typeof import('node:child_process');
   const wanted = new Set(executableNames.map((name) => name.toLowerCase()));
-  const output = execFileSync(
-    'tasklist',
-    ['/FO', 'CSV', '/NH'],
-    { encoding: 'utf8', windowsHide: true },
-  );
+  const output = execFileSync('tasklist', ['/FO', 'CSV', '/NH'], {
+    encoding: 'utf8',
+    windowsHide: true,
+  });
   const pids: number[] = [];
   for (const line of output.split(/\r?\n/u)) {
     const cells = line.match(/"([^"]*)"/gu);

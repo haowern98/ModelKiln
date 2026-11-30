@@ -88,7 +88,13 @@ describe('jacobian companion store', () => {
     await store.save(tampered);
     const { writeFile: write } = await import('node:fs/promises');
     const target = path.join(root, 'jacobian-companions', `${analysisId}.json`);
-    await write(target, (await (await import('node:fs/promises')).readFile(target, 'utf8')).replace('"dimension": 2560', '"dimension": 9999'));
+    await write(
+      target,
+      (await (await import('node:fs/promises')).readFile(target, 'utf8')).replace(
+        '"dimension": 2560',
+        '"dimension": 9999',
+      ),
+    );
     await expect(store.load(analysisId)).rejects.toThrow('DIGEST_MISMATCH');
     await rm(root, { recursive: true, force: true });
   });
@@ -127,12 +133,16 @@ describe('jacobian companion store', () => {
 
 describe('jacobian replay context', () => {
   it('excludes the selected token from its own prediction context', () => {
-    expect(buildReplayContext({ inputTokenRecord: [10, 11, 12, 13], selectedTokenIndex: 2 })).toEqual([10, 11]);
+    expect(
+      buildReplayContext({ inputTokenRecord: [10, 11, 12, 13], selectedTokenIndex: 2 }),
+    ).toEqual([10, 11]);
   });
 
   it('keeps the generated tokens preceding the selection', () => {
     // Token 13 was generated after 12; selecting 13 replays 10..12.
-    expect(buildReplayContext({ inputTokenRecord: [10, 11, 12, 13], selectedTokenIndex: 3 })).toEqual([10, 11, 12]);
+    expect(
+      buildReplayContext({ inputTokenRecord: [10, 11, 12, 13], selectedTokenIndex: 3 }),
+    ).toEqual([10, 11, 12]);
   });
 
   it.each([
@@ -159,7 +169,7 @@ describe('jacobian analysis isolation', () => {
    * token record is never mutated, and a cancelled analysis produces no
    * companion rather than a partial one.
    */
-  it('never mutates the recorded generation it reads', async () => {
+  it('never mutates the recorded generation it reads', () => {
     const record = [5, 6, 7, 8];
     const snapshot = [...record];
     buildReplayContext({ inputTokenRecord: record, selectedTokenIndex: 2 });
@@ -170,7 +180,11 @@ describe('jacobian analysis isolation', () => {
     const root = await mkdtemp(path.join(tmpdir(), 'jacobian-cancel-'));
     const store = createCompanionStore(root);
     // A cancelled analysis never produces a complete result at all.
-    const cancelled = { ...companion(), complete: false, cancelled: true } as unknown as JacobianCompanion;
+    const cancelled = {
+      ...companion(),
+      complete: false,
+      cancelled: true,
+    } as unknown as JacobianCompanion;
     await expect(store.save(cancelled)).rejects.toThrow('INCOMPLETE_RESULT');
     expect(await store.load(analysisId)).toBeNull();
     await rm(root, { recursive: true, force: true });

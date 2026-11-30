@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { rmsNorm, applySoftcap, softmax, withinTolerance } from '../../scripts/logit-lens-reference.mjs';
+import {
+  rmsNorm,
+  applySoftcap,
+  softmax,
+  withinTolerance,
+} from '../../scripts/logit-lens-reference.mjs';
 
 /**
  * Logit Lens acceptance is against an independent Float64 reference, not against
@@ -110,12 +115,12 @@ describe('workbench lens port', () => {
     ['duplicate layer', { supported: true, layers: [row(0, [3, 2]), row(0, [3, 2])] }],
     [
       'mismatched lengths',
-      { supported: true, layers: [{ layer: 0, tokenIds: [0, 1], logits: [3], probabilities: [0.1, 0.1] }] },
+      {
+        supported: true,
+        layers: [{ layer: 0, tokenIds: [0, 1], logits: [3], probabilities: [0.1, 0.1] }],
+      },
     ],
-    [
-      'non-finite value',
-      { supported: true, layers: [row(0, [Number.NaN, 2])] },
-    ],
+    ['non-finite value', { supported: true, layers: [row(0, [Number.NaN, 2])] }],
     [
       'duplicate token id',
       {

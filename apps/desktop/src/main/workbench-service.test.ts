@@ -1,16 +1,16 @@
 import { expect, it, vi } from 'vitest';
+import type * as NodePath from 'node:path';
 import * as module from './runtime-controller';
 import { createWorkbenchService } from '../../../../packages/core/src/workbench/service';
 
 // The indexed runtime owner is Windows-only; retain its path contract on Linux CI too.
 vi.mock('node:path', async (importOriginal) => {
-  const original = await importOriginal<typeof import('node:path')>();
+  const original = await importOriginal<typeof NodePath>();
   return {
     ...original,
     default: { ...original, win32: { ...original.win32 } },
   };
 });
-
 
 const localDevice = {
   name: 'local-pc',

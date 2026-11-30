@@ -191,8 +191,12 @@ export function createWorkbenchAdapter(options: Options) {
           typeof v.done === 'number' &&
           typeof v.total === 'number'
         ) {
-          const percent = Number(v.total) > 0 ? Math.floor((Number(v.done) * 100) / Number(v.total)) : -1;
-          log('runtime', `workbench.progress stage=${String(v.stage)} done=${Number(v.done)} total=${Number(v.total)} percent=${percent}`);
+          const percent =
+            Number(v.total) > 0 ? Math.floor((Number(v.done) * 100) / Number(v.total)) : -1;
+          log(
+            'runtime',
+            `workbench.progress stage=${String(v.stage)} done=${Number(v.done)} total=${Number(v.total)} percent=${percent}`,
+          );
         } else if (v.event === 'stopped' && Object.keys(v).length === 3 && stopping) {
           log('runtime', 'workbench.stopped');
         } else if (

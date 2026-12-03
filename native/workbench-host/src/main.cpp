@@ -110,7 +110,7 @@ int wmain(int argc, wchar_t ** argv) {
         // Decode before reporting: the receipt must describe work that actually ran.
         emit({{"schemaVersion", 1}, {"event", "progress"}, {"operationId", operation},
             {"stage", "decoding"}, {"done", 0}, {"total", 0}});
-        prepared.decode();
+        prepared.decode(cancelled);
         if (cancelled()) throw std::runtime_error("CANCELLED");
         const auto & logits = prepared.receipt().logits;
         const bool finite = !logits.empty() &&

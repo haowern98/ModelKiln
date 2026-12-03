@@ -346,8 +346,8 @@ PreparedModel prepare(const Request & request, const Cancelled & cancelled, cons
     gguf_init_params params = {};
     params.no_alloc = true;
     params.ctx = nullptr;
-    Metadata source(gguf_init_from_file(request.model.string().c_str(), params), gguf_free);
-    Metadata effective(gguf_init_from_file(request.model.string().c_str(), params), gguf_free);
+    Metadata source(gguf_init_from_file(request.model.u8string().c_str(), params), gguf_free);
+    Metadata effective(gguf_init_from_file(request.model.u8string().c_str(), params), gguf_free);
     if (!source || !effective) invalid();
     if (gguf_get_version(source.get()) != 3) invalid();
     const auto count = gguf_get_n_tensors(source.get());
@@ -408,7 +408,8 @@ PreparedModel prepare(const Request & request, const Cancelled & cancelled, cons
     result->result = std::move(loader.result);
     return PreparedModel(std::move(result));
 }
-void PreparedModel::decode() {
+void PreparedModel::decode(const Cancelled & cancelled) {
+    check_cancel(cancelled);
     auto & result = impl;
     if (result->decoded) return;
     if (!result->context) {
@@ -416,6 +417,7 @@ void PreparedModel::decode() {
         context_parameters.n_ctx = result->context_tokens;
         context_parameters.n_batch = 2; context_parameters.n_ubatch = 2;
         context_parameters.n_threads = 2; context_parameters.n_threads_batch = 2;
+        check_cancel(cancelled);
         result->context.reset(llama_init_from_model(result->model.get(), context_parameters));
         if (!result->context) throw std::runtime_error("CONTEXT_FAILED");
     }
@@ -423,7 +425,19 @@ void PreparedModel::decode() {
     if (vocab < 2) throw std::runtime_error("DECODE_FAILED");
     if (result->logit_lens) llama_set_logit_lens_enabled(result->context.get(), true);
     llama_token ids[] = {1, vocab > 68 ? 68 : vocab - 1};
-    if (llama_decode(result->context.get(), llama_batch_get_one(ids, 2)) != 0) throw std::runtime_error("DECODE_FAILED");
+    // The callback is scoped to this call, never retained into a later decode.
+    struct AbortScope {
+        llama_context * context;
+        ~AbortScope() { llama_set_abort_callback(context, nullptr, nullptr); }
+    } abort_scope{result->context.get()};
+    llama_set_abort_callback(result->context.get(), [](void * opaque) {
+        const auto & callback = *static_cast<const Cancelled *>(opaque);
+        return callback && callback();
+    }, const_cast<Cancelled *>(&cancelled));
+    check_cancel(cancelled);
+    const auto status = llama_decode(result->context.get(), llama_batch_get_one(ids, 2));
+    check_cancel(cancelled);
+    if (status != 0) throw std::runtime_error("DECODE_FAILED");
     auto logits = llama_get_logits_ith(result->context.get(), -1);
     if (!logits) throw std::runtime_error("DECODE_FAILED");
     result->result.logits.assign(logits, logits + vocab);

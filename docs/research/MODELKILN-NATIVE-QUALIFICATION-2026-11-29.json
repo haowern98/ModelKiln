@@ -85,13 +85,7 @@
     },
     "probe": {
       "result": "passed",
-      "cases": [
-        "original",
-        "q8",
-        "f16",
-        "crash",
-        "ignore-stop"
-      ],
+      "cases": ["original", "q8", "f16", "crash", "ignore-stop"],
       "exitCode": 0,
       "command": "node packages/core/scripts/probe-workbench.mjs"
     },
@@ -115,10 +109,7 @@
   "operation": {
     "originalAndInMemoryRecipes": true,
     "export": false,
-    "convertedTypes": [
-      "F16",
-      "Q8_0"
-    ],
+    "convertedTypes": ["F16", "Q8_0"],
     "conversionLoadTypeVerified": true,
     "sourceUnchanged": true,
     "intermediateGgufWritten": false,
@@ -756,11 +747,7 @@
       "logits": 248320,
       "conversionExercise": {
         "mode": "Q4_K -> Q3_K",
-        "tensors": [
-          "blk.0.attn_gate.weight",
-          "blk.1.attn_gate.weight",
-          "blk.0.ffn_gate.weight"
-        ],
+        "tensors": ["blk.0.attn_gate.weight", "blk.1.attn_gate.weight", "blk.0.ffn_gate.weight"],
         "converted": 3,
         "effectiveTypeVerified": true,
         "sourceUnchanged": true
@@ -805,27 +792,37 @@
       "note": "Ordering is enforced only where the logit gap exceeds the combined error bound; numerically tied candidates may be emitted in either order."
     },
     "jacobianLens": {
-      "status": "passed",
-      "profile": "cpu-f32",
+      "status": "transport-only passed 2026-12-04; full Jacobian Lens qualification pending",
+      "profile": "cpu-fp32-hidden-state-transport",
       "reference": "independent Float64 J . r, computed from the same captured residual and the same asset bytes",
       "tolerance": "|actual - reference| <= 1e-4 + 1e-4 * |reference|",
       "layer": 0,
       "dimension": 2560,
       "rowsCompared": 2560,
-      "worstError": 0,
-      "advertisedItems": 64,
-      "topItem": {
-        "index": 443,
-        "value": -559.4485115443808
-      },
+      "worstError": 0.000330392037085403,
       "assetSha256": "b16809dd216334ca53134e94f8d38457385698a9cc1e6d976324f57296e01208",
       "modelSha256": "be49949e48422e4547b00af14179a193d3777eea7fbbd7d6e1b0861304628a01",
       "sourceModel": "google/gemma-3-4b-it",
       "assetPath": "C:\\Users\\user\\.modelkiln-assets\\gemma-3-4b-it--salesforce-wikitext-103-v1.mijlens",
       "assetByteLength": 432540254,
-      "oneLayerPeakWorkingSetBytes": 43515904,
-      "cancelAndIsolation": "a cancelled analysis yields no companion; the recorded token record is never mutated; the asset hash is unchanged after analysis",
-      "notQualified": "GPU execution and quantized-head readout paths remain unqualified; only layer 0 of the CPU/F32 path was compared numerically."
+      "cancelAndIsolation": "Historical synthetic contract evidence only; native replay cancellation and isolation are not qualified by the transport comparison.",
+      "notQualified": "Vocabulary normalization/output-head readout, native context replay/isolation, runtime resource and deadline enforcement, GPU execution, and quantized-head readout.",
+      "historicalResult": {
+        "worstError": 0,
+        "advertisedItems": 64,
+        "topItem": {
+          "index": 443,
+          "value": -559.4485115443808
+        },
+        "supersededReason": "Native helper used Float64 accumulation; the probe ranked reference coordinates rather than checking native output. This did not qualify FP32 transport or a vocabulary readout."
+      },
+      "coordinateItems": 64,
+      "vocabularyReadoutQualified": false,
+      "topCoordinate": {
+        "index": 443,
+        "value": -559.4481811523438
+      },
+      "oneLayerPeakWorkingSetBytesHistoricalUnrevalidated": 43515904
     }
   },
   "evidenceClasses": {
@@ -842,10 +839,7 @@
     },
     "nativeFixture": {
       "description": "Native binaries against the synthetic 11-tensor fixture and synthetic MIJLENS assets.",
-      "tests": [
-        "workbench_abi_contract",
-        "workbench_jacobian_reader"
-      ],
+      "tests": ["workbench_abi_contract", "workbench_jacobian_reader"],
       "covers": "ABI guards, verification rejection, binary16 decoding, asset manifest rejection"
     },
     "realModelNative": {
@@ -898,7 +892,7 @@
     "probes": {
       "lifecycle": "passed 5/5",
       "logitLens": "passed",
-      "jacobian": "passed"
+      "jacobian": "Historical claim superseded; see corrected transport-only evidence in jacobianLens."
     },
     "note": "packages/core/src/workbench/backend.ts fails the formatting check, but that predates this branch and was deliberately not reformatted here. Prettier is sensitive to line endings and this repository sets core.autocrlf with no .gitattributes rule for these paths, so a file can be byte-identical in git (0 lines added, 0 removed) and still be reported; verify with git diff before treating a Prettier failure as a real change.",
     "notCovered": [

@@ -43,15 +43,38 @@ if (existing) {
   // The complete archive digest is pinned before invoking the system extractor.
   execFileSync('tar', ['-xzf', archive, '-C', destination], { windowsHide: true, stdio: 'pipe' });
 }
-const loader = path.join(source, 'src/llama-model-loader.cpp');
-const before =
-  '        const int64_t tid = gguf_find_tensor(metadata, tn.str().c_str());\n        if (tid != -1) {';
-const after =
-  '        const int64_t tid = gguf_find_tensor(metadata, tn.str().c_str());\n        if (tid == -1 && (flags & TENSOR_NOT_REQUIRED)) {\n            return nullptr;\n        }\n        if (tid != -1) {';
-const original = await readFile(loader, 'utf8');
-if (original.split(before).length === 2 && !verify)
-  await writeFile(loader, original.replace(before, after));
-else if (original.split(after).length !== 2) throw Error('SOURCE_PATCH_CONTEXT_MISMATCH');
+// Apply every declared patch in order. Reverse-checks recognize an already
+// applied patch; verification never changes the extracted source.
+for (const relative of manifest.patches) {
+  const patch = path.join(root, 'native/workbench-source', relative);
+  const check = (reverse = false) => {
+    try {
+      execFileSync(
+        'git',
+        [
+          '-c',
+          'core.autocrlf=false',
+          'apply',
+          '--check',
+          ...(reverse ? ['--reverse'] : []),
+          '--',
+          patch,
+        ],
+        { cwd: source, windowsHide: true, stdio: 'pipe' },
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (check(true)) continue;
+  if (verify || !check()) throw Error(`SOURCE_PATCH_CONTEXT_MISMATCH:${relative}`);
+  execFileSync('git', ['-c', 'core.autocrlf=false', 'apply', '--', patch], {
+    cwd: source,
+    windowsHide: true,
+    stdio: 'pipe',
+  });
+}
 const entries = [];
 async function record(relative = '') {
   for (const entry of await readdir(path.join(source, relative), { withFileTypes: true })) {

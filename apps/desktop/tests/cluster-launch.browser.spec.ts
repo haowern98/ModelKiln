@@ -31,12 +31,28 @@ test('manual placement starts unassigned and validates all selected-model layers
   await range.click();
   const first = page.getByRole('textbox', { name: 'First layer for inference-node GPU 0' });
   const last = page.getByRole('textbox', { name: 'Last layer for inference-node GPU 0' });
+  const finishEdit = async () => {
+    // The grid and fade can still be opening after the button's own box is stable.
+    // Wait for the editor's transitions so the click completes on the same control.
+    await expect
+      .poll(() =>
+        done.evaluate(
+          (button) =>
+            button
+              .closest('[data-layer-editor-motion]')!
+              .getAnimations({ subtree: true })
+              .filter((animation) => animation.playState === 'running' || animation.pending).length,
+        ),
+      )
+      .toBe(0);
+    await done.click();
+    await expect(last).toBeHidden();
+  };
   await expect(first).toHaveValue('');
   await expect(last).toHaveValue('');
   await first.fill('0');
   await last.fill('30');
-  await done.click();
-  await expect(last).toBeHidden();
+  await finishEdit();
   await expect(range).toHaveText('0–30');
   await run.click();
   await expect(page.getByRole('alert')).toContainText('all 32 sample layers');
@@ -44,7 +60,8 @@ test('manual placement starts unassigned and validates all selected-model layers
   await expect(page.getByRole('button', { name: /Keep draft|Save changes/ })).toHaveCount(0);
   await range.click();
   await last.fill('31');
-  await done.click();
+  await finishEdit();
+  await expect(range).toHaveText('0–31');
   await run.click();
   await expect(page.getByRole('dialog', { name: 'Switch demo model?' })).toContainText(
     'Qwen3.8-27B',

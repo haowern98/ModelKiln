@@ -1,5 +1,5 @@
 /**
- * Jacobian Lens acceptance.
+ * Jacobian hidden-state transport acceptance (not full Lens qualification).
  *
  * The analysis is J · r for one recorded residual r at one layer. It needs no
  * output head and no softmax, so a quantized head elsewhere in the model does
@@ -21,7 +21,7 @@ import { withinTolerance } from './logit-lens-reference.mjs';
 
 const ATOL = 1e-4;
 const RTOL = 1e-4;
-/** Advertised readout size for the displayed candidates. */
+/** Displayed hidden-state coordinates, not vocabulary predictions. */
 const ADVERTISED = 64;
 
 /** Read one MIJLENS1 matrix in Float64, independent of the native reader. */
@@ -87,30 +87,73 @@ export async function jacobianAcceptance(casePath) {
   const actual = await readNativeLayer(spec.assetPath, spec.layer, residual);
   if (!actual) return { passed: false, reason: 'NATIVE_READER_UNAVAILABLE' };
 
-  let worst = 0;
-  for (let i = 0; i < expected.length; i += 1) {
-    const error = Math.abs(actual[i] - expected[i]);
-    worst = Math.max(worst, error);
-    if (!withinTolerance(actual[i], expected[i], ATOL, RTOL))
-      return { passed: false, reason: `ROW_TOLERANCE:${i}`, error };
-  }
-
-  // Advertised 64-item behavior: report the top 64 by magnitude, deterministically.
-  const ranked = Array.from(expected, (value, index) => ({ index, value }))
-    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value) || a.index - b.index)
-    .slice(0, ADVERTISED);
-
+  const comparison = compareTransport(actual, expected);
   return {
-    passed: true,
+    ...comparison,
     layer: spec.layer,
     dimension: asset.dimension,
-    rowsCompared: expected.length,
-    worstError: worst,
-    advertisedItems: ranked.length,
-    topItem: ranked[0],
     assetSha256: await digestFile(spec.assetPath),
     modelSha256: modelSha,
     sourceModel: asset.manifest.sourceModel?.huggingFaceModel ?? null,
+  };
+}
+
+/** Checks native FP32 transport and native ranking against an independent FP64 oracle. */
+export function compareTransport(actual, expected) {
+  if (
+    actual.kind !== 'hidden-state-transport' ||
+    actual.precision !== 'fp32' ||
+    !Array.isArray(actual.result) ||
+    actual.result.length !== expected.length ||
+    !actual.result.every(Number.isFinite) ||
+    !expected.every(Number.isFinite)
+  )
+    return { passed: false, reason: 'INVALID_NATIVE_TRANSPORT' };
+  const count = Math.min(ADVERTISED, expected.length);
+  if (
+    !Array.isArray(actual.coordinates) ||
+    actual.coordinates.length !== count ||
+    new Set(actual.coordinates).size !== count ||
+    actual.coordinates.some(
+      (index) => !Number.isInteger(index) || index < 0 || index >= expected.length,
+    )
+  )
+    return { passed: false, reason: 'INVALID_NATIVE_COORDINATES' };
+  let worst = 0;
+  for (let i = 0; i < expected.length; i += 1) {
+    const error = Math.abs(actual.result[i] - expected[i]);
+    worst = Math.max(worst, error);
+    if (!withinTolerance(actual.result[i], expected[i], ATOL, RTOL))
+      return { passed: false, reason: `ROW_TOLERANCE:${i}`, error };
+  }
+  const actualOrder = actual.result
+    .map((value, index) => ({ value, index }))
+    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value) || a.index - b.index)
+    .slice(0, count);
+  if (actual.coordinates.some((index, rank) => index !== actualOrder[rank].index))
+    return { passed: false, reason: 'NATIVE_RANK_MISMATCH' };
+  // At the boundary, only a numerical tie can exchange membership.
+  const expectedOrder = Array.from(expected, (value, index) => ({ value, index })).sort(
+    (a, b) => Math.abs(b.value) - Math.abs(a.value) || a.index - b.index,
+  );
+  const included = new Set(actual.coordinates);
+  for (const missing of expectedOrder.slice(0, count)) {
+    if (included.has(missing.index)) continue;
+    for (const index of actual.coordinates) {
+      const budget = 2 * ATOL + RTOL * (Math.abs(missing.value) + Math.abs(expected[index]));
+      if (Math.abs(missing.value) - Math.abs(expected[index]) > budget)
+        return { passed: false, reason: 'REFERENCE_RANK_MISMATCH' };
+    }
+  }
+  return {
+    passed: true,
+    kind: 'hidden-state-transport',
+    precision: 'fp32',
+    rowsCompared: expected.length,
+    worstError: worst,
+    coordinateItems: count,
+    vocabularyReadoutQualified: false,
+    topCoordinate: { index: actual.coordinates[0], value: actual.result[actual.coordinates[0]] },
   };
 }
 
@@ -128,7 +171,7 @@ async function digestFile(file) {
 
 /**
  * Runs the native reader over the same layer. The reader is invoked through the
- * built test binary, which reads one matrix and emits its first rows, so a
+ * built test binary, which reads one matrix and emits FP32 values and ranks, so a
  * disagreement between the two independent implementations is detectable.
  */
 async function readNativeLayer(assetPath, layer, residual) {
@@ -154,7 +197,7 @@ async function readNativeLayer(assetPath, layer, residual) {
     throw error;
   }
   const parsed = JSON.parse(stdout);
-  return Float64Array.from(parsed.result);
+  return parsed;
 }
 
 export { createHash };

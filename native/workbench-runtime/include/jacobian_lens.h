@@ -8,6 +8,14 @@
 
 namespace jacobian {
 
+struct TransportResult {
+    std::vector<float> values;
+    // Hidden-state coordinate indices, never vocabulary token IDs.
+    std::vector<uint32_t> coordinates;
+};
+TransportResult apply_transport(const std::vector<float> & matrix, uint32_t dimension,
+                               const std::vector<float> & residual, size_t top_k = 64);
+
 struct MatrixInfo {
     int32_t layer = 0;
     uint64_t byte_length = 0;

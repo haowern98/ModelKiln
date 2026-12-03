@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { ownershipBinding } from '../out/hosts/windows-ownership.js';
 import { withinTolerance } from './logit-lens-reference.mjs';
+import { collectProbe } from './workbench-probe-owner.mjs';
 
 const ATOL_LOGITS = 1e-4;
 const RTOL_LOGITS = 1e-4;
@@ -40,77 +41,54 @@ export async function lensAcceptance(casePath) {
   const scratch = path.join(root, 'out/workbench-foundation/probe', `lens-${operationId}`);
   const { mkdir, writeFile, rm } = await import('node:fs/promises');
   await mkdir(scratch, { recursive: true });
-  native.privateDirectory(scratch);
-  const descriptor = path.join(scratch, 'request.json');
-  await writeFile(
-    descriptor,
-    JSON.stringify({
-      schemaVersion: 1,
-      operationId,
-      mode: 'ORIGINAL',
-      modelPath: spec.modelPath,
-      sourceSha256: modelSha,
-      recipe: null,
-      logitLens: true,
-    }),
-    { flag: 'wx' },
-  );
-  const descriptorLease = native.sealFiles([descriptor]);
-  // The ownership binding requires Windows-style absolute paths.
-  const modelLease = native.sealFiles([path.win32.normalize(spec.modelPath)]);
-  const deployment = native.createDeployment();
-  const child = native.launchConsole(
-    deployment,
-    path.join(directory, 'workbench_control.exe'),
-    [path.join(directory, 'workbench_host.exe'), '--request', descriptor],
-    scratch,
-  );
-
-  let buffer = '';
-  let prepared;
+  let descriptorLease, modelLease, deployment, child;
   try {
-    prepared = await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(Error('LENS_TIMEOUT')), 300_000);
-      const poll = setInterval(() => {
-        const state = native.observe(child);
-        buffer += state.output;
-        // Only complete lines are parseable; a trailing partial line stays buffered.
-        const complete = buffer.split('\n');
-        buffer = complete.pop() ?? '';
-        const line = complete.find((value) => value.includes('"event":"prepared"'));
-        if (line) {
-          clearInterval(poll);
-          clearTimeout(timer);
-          resolve(JSON.parse(line.slice(10)));
-        } else if (state.activeProcesses === 0 && state.exitCode !== -1) {
-          clearInterval(poll);
-          clearTimeout(timer);
-          reject(Error('LENS_WORKER_EXITED'));
-        }
-      }, 50);
-    });
-  } finally {
-    try {
-      native.requestStop(child);
-    } catch {
-      /* already gone */
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    try {
-      native.forceStop(child);
-    } catch {
-      /* already gone */
-    }
-    try {
-      native.release(child);
-    } catch {
-      /* already released */
-    }
-    native.releaseFiles(descriptorLease);
-    native.releaseFiles(modelLease);
-    native.closeDeployment(deployment);
+    native.privateDirectory(scratch);
+    const descriptor = path.join(scratch, 'request.json');
+    await writeFile(
+      descriptor,
+      JSON.stringify({
+        schemaVersion: 1,
+        operationId,
+        mode: 'ORIGINAL',
+        modelPath: spec.modelPath,
+        sourceSha256: modelSha,
+        recipe: null,
+        logitLens: true,
+      }),
+      { flag: 'wx' },
+    );
+    descriptorLease = native.sealFiles([descriptor]);
+    // The ownership binding requires Windows-style absolute paths.
+    modelLease = native.sealFiles([path.win32.normalize(spec.modelPath)]);
+    deployment = native.createDeployment();
+    child = native.launchConsole(
+      deployment,
+      path.join(directory, 'workbench_control.exe'),
+      [path.join(directory, 'workbench_host.exe'), '--request', descriptor],
+      scratch,
+    );
+  } catch (error) {
+    // launchConsole owns failure cleanup until it returns an owned child.
+    if (modelLease !== undefined) native.releaseFiles(modelLease);
+    if (descriptorLease !== undefined) native.releaseFiles(descriptorLease);
+    if (deployment !== undefined) native.closeDeployment(deployment);
     await rm(scratch, { recursive: true, force: true });
+    throw error;
   }
+
+  const prepared = await collectProbe({
+    native,
+    child,
+    executable: path.join(directory, 'workbench_host.exe'),
+    operationId,
+    async onConfirmedExit() {
+      native.releaseFiles(descriptorLease);
+      native.releaseFiles(modelLease);
+      native.closeDeployment(deployment);
+      await rm(scratch, { recursive: true, force: true });
+    },
+  });
 
   if (!prepared.lensSupported) return { passed: false, reason: 'LENS_UNSUPPORTED_BY_ENGINE' };
   if (!Array.isArray(prepared.lens) || prepared.lens.length === 0)
@@ -199,7 +177,7 @@ export async function lensAcceptance(casePath) {
       const higher = actualByToken.get(expected.tokenIds[i - 1]);
       const lower = actualByToken.get(expected.tokenIds[i]);
       if (higher === undefined || lower === undefined) continue;
-      if (actual.logits[higher] < actual.logits[lower])
+      if (higher >= lower)
         return { passed: false, reason: `ORDER_MISMATCH:${expected.layer}:${i}` };
     }
   }

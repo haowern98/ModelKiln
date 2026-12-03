@@ -1,6 +1,6 @@
 // Applies one MIJLENS1 layer to a residual: result = J . r.
 //
-// This is the worker-side analysis readout. It keeps exactly one matrix
+// This is a test-only hidden-state transport helper, not a vocabulary readout. It keeps exactly one matrix
 // resident, uses the reader's validation, and emits the resulting row so an
 // independent Float64 implementation can be compared against it.
 #include "jacobian_lens.h"
@@ -46,22 +46,18 @@ int main(int argc, char ** argv) {
         if (!residual.is_array() || residual.size() != asset.dimension())
             throw std::runtime_error("RESIDUAL_DIMENSION");
 
-        // Exactly one matrix is resident here: this is the approved bound.
+        // Exactly one matrix is resident; this helper does not qualify runtime admission or deadlines.
         const auto matrix = asset.read_layer(layer);
         const uint32_t dimension = asset.dimension();
-        std::vector<double> result(dimension, 0.0);
-        for (uint32_t row = 0; row < dimension; ++row) {
-            double sum = 0.0;
-            const size_t base = static_cast<size_t>(row) * dimension;
-            for (uint32_t column = 0; column < dimension; ++column)
-                sum += static_cast<double>(matrix[base + column]) * residual[column].get<double>();
-            result[row] = sum;
-        }
+        const auto result = jacobian::apply_transport(matrix, dimension, residual.get<std::vector<float>>());
 
         nlohmann::json out;
         out["layer"] = layer;
         out["dimension"] = dimension;
-        out["result"] = result;
+        out["result"] = result.values;
+        out["coordinates"] = result.coordinates;
+        out["precision"] = "fp32";
+        out["kind"] = "hidden-state-transport";
         std::cout << out.dump() << std::endl;
         return 0;
     } catch (const std::exception & error) {

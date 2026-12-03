@@ -96,6 +96,78 @@ function setup(overrides: Partial<WorkbenchServiceDeps> = {}) {
 }
 
 describe('workbench service', () => {
+  it('reserves admission before acquisition finishes and cleans a late acquisition after close', async () => {
+    const f = setup({ policy: { startupMs: 100, gracefulStopMs: 20, forcedExitMs: 20 } });
+    const session = await f.deps.acquire(selection, new AbortController().signal);
+    let resolve!: (value: typeof session) => void;
+    const service = createWorkbenchService({
+      ...f.deps,
+      acquire: vi.fn(
+        () =>
+          new Promise<typeof session>((done) => {
+            resolve = done;
+          }),
+      ),
+    });
+    const preparation = service.prepare(selection);
+    const rejected = expect(preparation).rejects.toThrow('CANCELLED');
+    expect(service.busy()).toBe(true);
+    await expect(service.prepare(selection)).rejects.toThrow('BUSY');
+    const closing = service.close();
+    resolve(session);
+    await closing;
+    await rejected;
+    expect(f.engine.instance.requestStop).toHaveBeenCalled();
+    expect(f.close).toHaveBeenCalledOnce();
+    expect(f.release).toHaveBeenCalledOnce();
+    expect(service.receipt(selection.sessionId)).toBeUndefined();
+    expect(service.busy()).toBe(false);
+  });
+
+  it('retains a timed-out acquisition and cleans its worker when it arrives later', async () => {
+    const f = setup({ policy: { startupMs: 10, gracefulStopMs: 10, forcedExitMs: 10 } });
+    const session = await f.deps.acquire(selection, new AbortController().signal);
+    let resolve!: (value: typeof session) => void;
+    const service = createWorkbenchService({
+      ...f.deps,
+      acquire: () =>
+        new Promise<typeof session>((done) => {
+          resolve = done;
+        }),
+    });
+    await expect(service.prepare(selection)).rejects.toThrow('CORE_START_TIMEOUT');
+    expect(service.busy()).toBe(true);
+    expect(f.release).not.toHaveBeenCalled();
+    resolve(session);
+    await vi.waitFor(() => expect(service.busy()).toBe(false));
+    expect(f.engine.instance.requestStop).toHaveBeenCalled();
+    expect(f.release).toHaveBeenCalledOnce();
+    expect(f.close).toHaveBeenCalledOnce();
+  });
+
+  it('cancels preparation while readiness is pending', async () => {
+    const f = setup({ prepare: () => new Promise(() => {}) });
+    const preparing = f.service.prepare(selection);
+    const rejected = expect(preparing).rejects.toThrow('CANCELLED');
+    await f.service.cancel(selection.operationId);
+    await rejected;
+    expect(f.release).toHaveBeenCalledOnce();
+    expect(f.service.busy()).toBe(false);
+  });
+
+  it('recovers retained ownership after the worker eventually exits', async () => {
+    const f = setup({ policy: { startupMs: 100, gracefulStopMs: 10, forcedExitMs: 10 } });
+    f.engine.instance.requestStop.mockImplementation(() => Promise.resolve());
+    f.engine.instance.forceStop.mockImplementation(() => Promise.resolve());
+    await f.service.prepare(selection);
+    await expect(f.service.stop(selection.sessionId)).rejects.toThrow('CLEANUP_FAILED');
+    expect(f.service.busy()).toBe(true);
+    f.engine.crash();
+    await f.service.awaitExit(selection.sessionId);
+    expect(f.service.busy()).toBe(false);
+    await f.service.close();
+    expect(f.close).toHaveBeenCalledOnce();
+  });
   it('prepares one model and returns the verified receipt', async () => {
     const { service, deps } = setup();
     const result = await service.prepare(selection);

@@ -64,7 +64,7 @@ struct Asset {
 };
 
 Asset build(uint32_t dimension, const std::vector<int32_t> & layers, bool duplicate = false,
-            uint64_t byte_override = 0) {
+            uint64_t byte_override = 0, bool payload = true) {
     Json manifest;
     manifest["format"] = "MIJLENS";
     manifest["version"] = 1;
@@ -89,8 +89,8 @@ Asset build(uint32_t dimension, const std::vector<int32_t> & layers, bool duplic
     write_u32(asset.bytes, 1);
     write_u32(asset.bytes, static_cast<uint32_t>(text.size()));
     asset.bytes.insert(asset.bytes.end(), text.begin(), text.end());
-    for (size_t index = 0; index < layers.size(); ++index) {
-        for (uint32_t i = 0; i < dimension * dimension; ++i) {
+    if (payload) for (size_t index = 0; index < layers.size(); ++index) {
+        for (uint64_t i = 0; i < static_cast<uint64_t>(dimension) * dimension; ++i) {
             // Signed arithmetic: an unsigned (i % 7) - 3 would wrap to ~4.3e9.
             const int32_t pattern = static_cast<int32_t>(i % 7u) - 3;
             write_u16(asset.bytes, to_half(static_cast<float>(pattern) / 4.0f));
@@ -148,7 +148,8 @@ void rejects_oversized_dimension() {
     // A dimension above the cap is rejected even when the matrix bytes agree
     // with it, so a corrupt manifest cannot authorise a huge allocation.
     const uint32_t huge = 70000;
-    Asset asset = build(huge, {0});
+    Asset asset = build(huge, {0}, false, 0, false);
+    expect(asset.bytes.size() < 4096, "oversized fixture contains metadata only");
     asset.path = temp_path("dim");
     save(asset);
     expect_throws([] { jacobian::JacobianAsset::open(temp_path("dim")); }, "oversized dimension");
@@ -218,6 +219,12 @@ void rejects_missing_file() {
 } // namespace
 
 int main() {
+    // This arithmetic deliberately distinguishes FP32 accumulation from FP64:
+    // (2^24 + 1) - 2^24 rounds to zero in FP32, but to one in FP64.
+    const auto transport = jacobian::apply_transport({16777216.0f, 1.0f, -16777216.0f,
+                                                     0, 2, 0, 0, 0, -3}, 3, {1, 1, 1}, 2);
+    expect(transport.values[0] == 0, "transport uses FP32 accumulation");
+    expect(transport.coordinates == std::vector<uint32_t>({2, 1}), "native transport ranks actual coordinates");
     rejects_bad_magic();
     rejects_truncated();
     rejects_wrong_matrix_bytes();

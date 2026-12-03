@@ -65,7 +65,7 @@ public:
     PreparedModel & operator=(PreparedModel &&) noexcept;
     PreparedModel(const PreparedModel &) = delete;
     /** Loads the model and runs the fixed two-token decode. */
-    void decode();
+    void decode(const Cancelled & cancelled = {});
     const Receipt & receipt() const;
 private:
     struct Impl;

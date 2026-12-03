@@ -37,6 +37,19 @@ int main(int argc, char ** argv) {
         std::filesystem::create_directories(directory);
         const auto file = directory / "tiny.gguf";
         modelkiln::test::write_tiny_fixture(file);
+        // Windows paths reach ggml_fopen as UTF-8, including non-ASCII names.
+        const auto unicode_file = directory / std::filesystem::u8path(u8"模型-é.gguf");
+        std::filesystem::copy_file(file, unicode_file, std::filesystem::copy_options::overwrite_existing);
+        modelkiln::Request unicode_request{"unicode-test", unicode_file, modelkiln::sha256_file(unicode_file), false, "", {}};
+        auto unicode_model = modelkiln::prepare(unicode_request);
+        bool decode_cancelled = false;
+        int decode_checks = 0;
+        try { unicode_model.decode([&] { return ++decode_checks > 3; }); }
+        catch (const std::runtime_error & error) { decode_cancelled = std::string(error.what()) == "CANCELLED"; }
+        if (!decode_cancelled || decode_checks < 5) throw std::runtime_error("decode callback cancellation did not settle");
+        unicode_model.decode();
+        if (unicode_model.receipt().logits.size() != 259) throw std::runtime_error("decode failed after cancellation");
+        std::filesystem::remove(unicode_file);
         const auto original_hash = modelkiln::sha256_file(file);
         modelkiln::Request original{"original-test", file, original_hash, false, "", {}};
         auto first = modelkiln::prepare(original);

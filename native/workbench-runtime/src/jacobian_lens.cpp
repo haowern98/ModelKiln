@@ -14,6 +14,8 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <cmath>
+#include <numeric>
 #include <cstring>
 #include <fstream>
 #include <limits>
@@ -21,6 +23,33 @@
 #include <vector>
 
 namespace jacobian {
+TransportResult apply_transport(const std::vector<float> & matrix, uint32_t dimension,
+                               const std::vector<float> & residual, size_t top_k) {
+    if (!dimension || residual.size() != dimension || matrix.size() != static_cast<uint64_t>(dimension) * dimension)
+        throw std::runtime_error("JACOBIAN_DIMENSION_MISMATCH");
+    if (!std::all_of(matrix.begin(), matrix.end(), [](float v) { return std::isfinite(v); }) ||
+        !std::all_of(residual.begin(), residual.end(), [](float v) { return std::isfinite(v); }))
+        throw std::runtime_error("JACOBIAN_NON_FINITE");
+    TransportResult result;
+    result.values.resize(dimension);
+    for (uint32_t row = 0; row < dimension; ++row) {
+        float sum = 0;
+        for (uint32_t column = 0; column < dimension; ++column) {
+            const float product = matrix[static_cast<size_t>(row) * dimension + column] * residual[column];
+            sum += product;
+        }
+        if (!std::isfinite(sum)) throw std::runtime_error("JACOBIAN_NON_FINITE");
+        result.values[row] = sum;
+    }
+    result.coordinates.resize(dimension);
+    std::iota(result.coordinates.begin(), result.coordinates.end(), 0u);
+    std::sort(result.coordinates.begin(), result.coordinates.end(), [&](uint32_t a, uint32_t b) {
+        const float left = std::abs(result.values[a]), right = std::abs(result.values[b]);
+        return left != right ? left > right : a < b;
+    });
+    result.coordinates.resize(std::min(top_k, result.coordinates.size()));
+    return result;
+}
 namespace {
 using Json = nlohmann::json;
 
